@@ -1,0 +1,141 @@
+%PDF-1.4
+%‚„œ”
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+5 0 obj
+<< /Length 2134 >>
+stream
+0.07 0.11 0.19 rg 36 742 540 52 re f
+1 1 1 rg
+BT /F1 15 Tf 52 772 Td (Q4 Edge Checkout Architecture & Latency Brief) Tj ET
+0.72 0.80 0.92 rg
+BT /F2 9.5 Tf 52 754 Td (RFC-2026-14  |  Platform Reliability Team  |  Page 1 of 3) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 710 Td (1. Executive Summary & SLO Breach) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 704 m 566 704 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 686 Td (During peak traffic windows, checkout-api p99 latency exceeded the 250ms SLO) Tj ET
+BT /F2 10.5 Tf 48 670 Td (budget across eu-west-1 \(540ms\) and ap-south-1 \(610ms\), pushing error rates above) Tj ET
+BT /F2 10.5 Tf 48 654 Td (1.8% due to synchronous fraud-scorer lock contention on the shared Redis cluster.) Tj ET
+BT /F2 10.5 Tf 48 638 Td (Target state: reduce global p99 latency under 180ms with zero double-charge risk.) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 608 Td (2. Critical Finding: Unbounded Retry Storm) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 602 m 566 602 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 584 Td (The payment orchestrator retries timed-out fraud checks 4 times with fixed 100ms) Tj ET
+BT /F2 10.5 Tf 48 568 Td (delays and no idempotency cache lookup on retry. Under regional degradation this) Tj ET
+BT /F2 10.5 Tf 48 552 Td (amplifies downstream traffic by 4.2x and saturates connection pools within 45s.) Tj ET
+BT /F3 9.5 Tf 48 536 Td (  idempotency_key: missing TTL guard on payment_intent_v2 table) Tj ET
+BT /F3 9.5 Tf 48 520 Td (  retry_policy: fixed backoff \(100ms\) instead of jittered exponential backoff) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 490 Td (3. Proposed Mitigation Milestones) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 484 m 566 484 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 466 Td (- Week 1: Ship circuit breaker + jittered backoff on fraud-scorer gRPC client.) Tj ET
+BT /F2 10.5 Tf 48 450 Td (- Week 2: Introduce regional read-through idempotency store with 15-min TTL.) Tj ET
+BT /F2 10.5 Tf 48 434 Td (- Week 3: Shadow-replay 10% production traffic in eu-west-1 before full cutover.) Tj ET
+0.45 0.50 0.58 rg
+BT /F2 8.5 Tf 44 34 Td (Factory Droid Architecture Brief - Confidential Internal Review) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1864 >>
+stream
+0.07 0.11 0.19 rg 36 742 540 52 re f
+1 1 1 rg
+BT /F1 15 Tf 52 772 Td (Security & Compliance Review Findings) Tj ET
+0.72 0.80 0.92 rg
+BT /F2 9.5 Tf 52 754 Td (RFC-2026-14  |  AppSec & PCI-DSS Scope  |  Page 2 of 3) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 710 Td (4. Tokenization Boundary & Secret Rotation) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 704 m 566 704 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 686 Td (All cardholder payloads remain isolated inside the Vault Proxy enclave. However,) Tj ET
+BT /F2 10.5 Tf 48 670 Td (the webhook signature verifier in checkout-api currently compares HMAC digests) Tj ET
+BT /F2 10.5 Tf 48 654 Td (using standard string equality instead of constant-time comparison.) Tj ET
+BT /F3 9.5 Tf 48 638 Td (  CRITICAL: Replace === with crypto.timingSafeEqual\(\) in webhook-verify.ts:84) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 608 Td (5. Regional Data Residency Constraints) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 602 m 566 602 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 584 Td (EU customer telemetry traces must not replicate to us-east-1 S3 buckets. The) Tj ET
+BT /F2 10.5 Tf 48 568 Td (proposed regional idempotency cache must pin keys by tenant jurisdiction header) Tj ET
+BT /F2 10.5 Tf 48 552 Td (and enforce 24-hour cryptographic erasure on checkout abandonment.) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 522 Td (6. Approval Sign-Off Requirements) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 516 m 566 516 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 498 Td (- Platform SRE: Verify p99 < 180ms at 3x peak load in chaos staging.) Tj ET
+BT /F2 10.5 Tf 48 482 Td (- AppSec: Confirm timing-safe webhook verification and key rotation runbook.) Tj ET
+BT /F2 10.5 Tf 48 466 Td (- FinOps: Validate monthly Redis + compute delta stays under +$1,800/mo.) Tj ET
+0.45 0.50 0.58 rg
+BT /F2 8.5 Tf 44 34 Td (Factory Droid Architecture Brief - Confidential Internal Review) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 1236 >>
+stream
+0.07 0.11 0.19 rg 36 742 540 52 re f
+1 1 1 rg
+BT /F1 15 Tf 52 772 Td (Rollout Telemetry & Rollback Playbook) Tj ET
+0.72 0.80 0.92 rg
+BT /F2 9.5 Tf 52 754 Td (RFC-2026-14  |  Production Cutover Plan  |  Page 3 of 3) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 710 Td (7. Automated Canary Gates) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 704 m 566 704 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 686 Td (Canary deployment advances 5% -> 25% -> 100% only when all gates stay green for) Tj ET
+BT /F2 10.5 Tf 48 670 Td (15 consecutive minutes: error rate < 0.25%, p99 < 180ms, and zero dead-letter) Tj ET
+BT /F2 10.5 Tf 48 654 Td (queue spikes on billing-worker.) Tj ET
+0.09 0.14 0.25 rg
+BT /F1 12 Tf 44 624 Td (8. Instant Rollback Trigger) Tj ET
+0.82 0.85 0.90 RG 0.8 w 44 618 m 566 618 l S
+0.18 0.21 0.27 rg
+BT /F2 10.5 Tf 48 600 Td (If checkout conversion drops > 0.4% or Redis memory exceeds 78%, the feature flag) Tj ET
+BT /F2 10.5 Tf 48 584 Td (checkout.async_fraud_guard flips back to legacy synchronous mode within 3 seconds) Tj ET
+BT /F2 10.5 Tf 48 568 Td (while preserving in-flight idempotency records for clean reconciliation.) Tj ET
+0.45 0.50 0.58 rg
+BT /F2 8.5 Tf 44 34 Td (Factory Droid Architecture Brief - Confidential Internal Review) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000015 00000 n 
+0000000090 00000 n 
+0000000160 00000 n 
+0000000228 00000 n 
+0000000298 00000 n 
+0000002484 00000 n 
+0000002630 00000 n 
+0000004546 00000 n 
+0000004692 00000 n 
+0000005980 00000 n 
+0000006127 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+6177
+%%EOF
