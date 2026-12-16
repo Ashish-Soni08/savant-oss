@@ -57,6 +57,7 @@ export interface RunRagBaselineOptions {
   fetchImpl?: typeof fetch;
   signal?: AbortSignal;
   onReasoning?: (text: string) => void;
+  onRetrieval?: (retrieval: RagRetrievalReport) => void;
 }
 
 export function tokenize(text: string): string[] {
@@ -315,6 +316,7 @@ export async function runRagBaseline(
     tokenCountKind: TOKEN_COUNT_KIND,
     indexCache: index.cache,
   };
+  options.onRetrieval?.(retrieval);
   const result = await runSavantAnalysis({
     corpusHash: options.manifest.corpusHash,
     corpusText: formatRetrievedContext(chunks),

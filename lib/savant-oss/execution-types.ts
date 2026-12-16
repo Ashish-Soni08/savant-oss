@@ -72,6 +72,7 @@ export type PublishPolicyVerdict =
 
 export type PublishGateCheckId =
   | "policy"
+  | "issue_availability"
   | "diff_size"
   | "forbidden_paths"
   | "verification"
@@ -96,4 +97,55 @@ export interface PublishGateResult {
   currentDiffHash: string;
   checks: PublishGateCheck[];
   refusals: string[];
+}
+
+export type ExecutionStatus =
+  | "idle"
+  | "red_test_running"
+  | "red_verified"
+  | "red_failed"
+  | "minimal_fix_running"
+  | "green_verified"
+  | "green_failed"
+  | "gate_passed"
+  | "gate_blocked"
+  | "exported"
+  | "published";
+
+export interface ExecutionBundle {
+  outputDir: string;
+  prBodyPath: string;
+  patchPath: string;
+  gateReportPath: string;
+}
+
+export interface ExecutionRecord {
+  runId: string;
+  status: ExecutionStatus;
+  createdAt: string;
+  updatedAt: string;
+  worktreeDir: string;
+  headSha?: string;
+  testCommand: string | string[];
+  benchmarkOnly?: boolean;
+  redEvidence?: TestRunEvidence;
+  greenEvidence?: TestRunEvidence;
+  diff?: GitDiffEvidence;
+  selfReviews: SelfReviewGateRecord[];
+  gateResult?: PublishGateResult;
+  prTitle?: string;
+  prBody?: string;
+  bundle?: ExecutionBundle;
+  publishUrl?: string;
+  lastError?: string;
+}
+
+export interface ExecutionApprovalPolicy {
+  redTest?: boolean;
+  minimalFix?: boolean;
+  selfReview?: boolean;
+  exportBundle?: boolean;
+  externalPublish?: boolean;
+  directCommand?: boolean;
+  humanApprovedPolicy?: boolean;
 }

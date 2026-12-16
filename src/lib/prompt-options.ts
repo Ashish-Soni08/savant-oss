@@ -14,5 +14,9 @@ Prefer the specialized studio components whenever relevant:
 - DataWorkbench for CSV, TSV, JSON, or XLSX datasets
 - DiffReviewStudio for git diffs, PR reviews, and code findings
 - SpecDecisionCard for architecture RFCs, trade-offs, and sign-off gates
+- CorpusTelemetryStudio for compact repository corpus and AI-policy preflight telemetry
+- ContextAblationStudio for measured whole-repo Savant versus same-model Top-K RAG comparisons
+- OssVerificationStudio for real server-observed RED/GREEN diffs, test evidence, and maintainer gates
+Never put raw repository corpus or retrieved chunk bodies into component props.
 Always verify that root = Col([...]) and every referenced identifier is defined.`,
 };

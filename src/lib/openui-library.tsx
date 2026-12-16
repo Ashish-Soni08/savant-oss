@@ -10,6 +10,9 @@ import { VideoStudio } from "@/components/studios/video-studio";
 import { DataWorkbench } from "@/components/studios/data-workbench";
 import { DiffReviewStudio } from "@/components/studios/diff-review-studio";
 import { SpecDecisionCard } from "@/components/studios/spec-decision-card";
+import { CorpusTelemetryStudio } from "@/components/studios/corpus-telemetry-studio";
+import { ContextAblationStudio } from "@/components/studios/context-ablation-studio";
+import { OssVerificationStudio } from "@/components/studios/oss-verification-studio";
 export { promptOptions } from "./prompt-options";
 
 const PdfHighlightSchema = z.object({
@@ -237,6 +240,98 @@ export const SpecDecisionCardComponent = defineComponent({
   ),
 });
 
+const TokenKindSchema = z.literal("estimated_chars_div_4");
+const UsageSchema = z.object({
+  promptTokens: z.number().nullable(),
+  cachedPromptTokens: z.number().nullable(),
+  completionTokens: z.number().nullable(),
+  reasoningTokens: z.number().nullable(),
+  totalTokens: z.number().nullable(),
+});
+const LatencySchema = z.object({ ttftMs: z.number().nullable(), firstContentMs: z.number().nullable(), totalLatencyMs: z.number() });
+const CorpusTelemetrySchema = z.object({
+  formatVersion: z.literal(1), corpusHash: z.string(), commit: z.string().nullable(), tokenCountKind: TokenKindSchema,
+  totals: z.object({ fileCount: z.number(), excludedFileCount: z.number(), bytes: z.number(), chars: z.number(), estimatedTokens: z.number(), tokenCountKind: TokenKindSchema }),
+  directories: z.array(z.object({ directory: z.string(), fileCount: z.number(), bytes: z.number(), chars: z.number(), estimatedTokens: z.number(), tokenCountKind: TokenKindSchema })),
+  exclusionBreakdown: z.array(z.object({ reason: z.string(), count: z.number() })),
+  excludedPreview: z.array(z.object({ path: z.string(), reason: z.string() })),
+});
+const PolicySchema = z.object({
+  verdict: z.enum(["allows", "allows_with_disclosure", "human_supervised_only", "bans", "unclear"]),
+  claimRequired: z.boolean(), requiresHumanReview: z.boolean(), requiredAttributions: z.array(z.string()), evidence: z.array(z.string()), inspectedFiles: z.array(z.string()),
+});
+const IssueTelemetrySchema = z.object({
+  owner: z.string(), repo: z.string(), number: z.number(), url: z.string(), title: z.string(), state: z.string(), assignees: z.array(z.string()),
+  linkedPullRequests: z.array(z.object({ number: z.number(), url: z.string(), state: z.string() })),
+  availability: z.enum(["available", "claimed", "has_pr", "closed"]), evidence: z.array(z.string()),
+});
+const AnalysisSchema = z.object({
+  issueSummary: z.string(), policyNotes: z.array(z.string()),
+  rootCause: z.object({ summary: z.string(), causalChain: z.array(z.string()), primaryFiles: z.array(z.string()) }),
+  crossFileInvariants: z.array(z.object({ description: z.string(), files: z.array(z.string()) })),
+  siblingSites: z.array(z.object({ path: z.string(), reason: z.string() })),
+  redTestPlan: z.string(), minimalFixPlan: z.string(),
+  triageRecommendation: z.enum(["take", "skip", "ask-first", "go-directly"]), triageReason: z.string(),
+});
+const SavantResultSchema = z.object({
+  analysis: AnalysisSchema, reasoning: z.string(), usage: UsageSchema, latency: LatencySchema,
+  provider: z.enum(["subq", "vercel-ai-gateway"]), model: z.string(), stream: z.boolean(), requestCount: z.literal(1),
+});
+const RetrievalSchema = z.object({
+  query: z.string(), k: z.number(), chunkPolicy: z.object({ chunkSizeChars: z.literal(1400), overlapChars: z.literal(200) }),
+  chunks: z.array(z.object({ id: z.string(), filePath: z.string(), startLine: z.number(), endLine: z.number(), startChar: z.number(), endChar: z.number(), chars: z.number(), estimatedTokens: z.number(), tokenCountKind: TokenKindSchema, score: z.number() })),
+  files: z.array(z.object({ path: z.string(), chunkIds: z.array(z.string()), lineRanges: z.array(z.object({ startLine: z.number(), endLine: z.number() })) })),
+  retrievedChars: z.number(), retrievedEstimatedTokens: z.number(), eligibleChars: z.number(), eligibleEstimatedTokens: z.number(), retrievedCorpusPercentage: z.number(), tokenCountKind: TokenKindSchema, indexCache: z.enum(["hit", "miss"]),
+});
+const RagResultSchema = SavantResultSchema.extend({ retrieval: RetrievalSchema });
+const CitationSchema = z.object({ groundedFiles: z.array(z.string()), hallucinatedFiles: z.array(z.string()) });
+const ArmTelemetrySchema = z.object({ usage: UsageSchema, latency: LatencySchema, model: z.string(), requestCount: z.number() });
+const ComparisonSchema = z.object({
+  savantCitations: CitationSchema, ragCitations: CitationSchema,
+  savantOnlyCrossFileInvariants: z.array(z.object({ description: z.string(), files: z.array(z.string()) })),
+  savantOnlySiblingSites: z.array(z.object({ path: z.string(), reason: z.string() })),
+  retrievalBlindspots: z.array(z.object({ filePath: z.string(), citedAs: z.array(z.enum(["rootCause", "siblingSite"])) })),
+  telemetry: z.object({ savant: ArmTelemetrySchema, rag: ArmTelemetrySchema }),
+});
+const ReasoningSchema = z.object({ preview: z.string(), charCount: z.number(), ttftMs: z.number().nullable(), elapsedMs: z.number() });
+const TestEvidenceSchema = z.object({
+  command: z.string(), cwd: z.string(), exitCode: z.number().nullable(), durationMs: z.number(), stdout: z.string(), stderr: z.string(), timedOut: z.boolean(), diffHash: z.string(), observedAt: z.string().optional(),
+});
+const DiffEvidenceSchema = z.object({
+  status: z.string(), diff: z.string(), changedFiles: z.array(z.string()), untrackedFiles: z.array(z.string()), addedLines: z.number(), removedLines: z.number(), totalChangedLines: z.number(), diffHash: z.string(),
+});
+const ReviewSchema = z.object({ reviewer: z.enum(["correctness", "security"]), verdict: z.enum(["pass", "fail"]), diffHash: z.string(), findings: z.array(z.string()).optional(), reviewedAt: z.string().optional() });
+const GateResultSchema = z.object({
+  allowed: z.boolean(), passed: z.boolean(), currentDiffHash: z.string(),
+  checks: z.array(z.object({ id: z.enum(["policy", "issue_availability", "diff_size", "forbidden_paths", "verification", "self_review", "title", "disclosure", "required_sections", "verification_metadata", "body_safety", "attribution", "legal_certification"]), passed: z.boolean(), message: z.string() })),
+  refusals: z.array(z.string()),
+});
+const ExecutionSchema = z.object({
+  runId: z.string(), status: z.enum(["idle", "red_test_running", "red_verified", "red_failed", "minimal_fix_running", "green_verified", "green_failed", "gate_passed", "gate_blocked", "exported", "published"]),
+  createdAt: z.string(), updatedAt: z.string(), worktreeDir: z.string(), headSha: z.string().optional(), testCommand: z.union([z.string(), z.array(z.string())]), benchmarkOnly: z.boolean().optional(),
+  redEvidence: TestEvidenceSchema.optional(), greenEvidence: TestEvidenceSchema.optional(), diff: DiffEvidenceSchema.optional(), selfReviews: z.array(ReviewSchema), gateResult: GateResultSchema.optional(), prTitle: z.string().optional(), prBody: z.string().optional(),
+  bundle: z.object({ outputDir: z.string(), prBodyPath: z.string(), patchPath: z.string(), gateReportPath: z.string() }).optional(), publishUrl: z.string().optional(), lastError: z.string().optional(),
+});
+const LedgerRowSchema = z.object({ timestamp: z.string().optional(), runId: z.string(), phase: z.string(), subject: z.string(), decision: z.string(), why: z.string(), evidence: z.string(), result: z.string(), details: z.record(z.string(), z.unknown()).optional() });
+
+export const CorpusTelemetryStudioComponent = defineComponent({
+  name: "CorpusTelemetryStudio",
+  description: "Deterministic corpus-hash, estimated/exact token, exclusion, AI-policy, and live issue telemetry without corpus text.",
+  props: z.object({ manifest: CorpusTelemetrySchema.optional(), policy: PolicySchema.optional(), issue: IssueTelemetrySchema.optional(), providerUsage: UsageSchema.optional() }),
+  component: ({ props }) => <CorpusTelemetryStudio {...props} />,
+});
+export const ContextAblationStudioComponent = defineComponent({
+  name: "ContextAblationStudio",
+  description: "Side-by-side whole-repo Savant and same-model Top-K RAG comparison with exact usage, citations, chunks, and retrieval blindspots.",
+  props: z.object({ savant: SavantResultSchema.optional(), rag: RagResultSchema.optional(), comparison: ComparisonSchema.optional(), liveSavant: ReasoningSchema.optional(), liveRag: ReasoningSchema.optional(), running: z.boolean().optional() }),
+  component: ({ props }) => <ContextAblationStudio {...props} />,
+});
+export const OssVerificationStudioComponent = defineComponent({
+  name: "OssVerificationStudio",
+  description: "Server-observed RED/GREEN execution, real test output and git diff, exact-hash reviews, hard PR gates, local bundle export, and decision ledger.",
+  props: z.object({ runId: z.string().optional(), execution: ExecutionSchema.optional(), ledgerRows: z.array(LedgerRowSchema).optional(), busy: z.boolean().optional() }),
+  component: ({ props }) => <OssVerificationStudio {...props} />,
+});
 export const library = intelligentLibrary.extend({
   components: {
     add: [
@@ -247,6 +342,9 @@ export const library = intelligentLibrary.extend({
       DataWorkbenchComponent,
       DiffReviewStudioComponent,
       SpecDecisionCardComponent,
+      CorpusTelemetryStudioComponent,
+      ContextAblationStudioComponent,
+      OssVerificationStudioComponent,
     ],
   },
 });

@@ -10,6 +10,7 @@ import { classifyFile, type Modality } from "@/lib/modality-router";
 import { getUiAgent, getUiSnapshot, runUiAgentCommand } from "@/lib/ui-agent";
 import type { UploadedFileMetadata } from "@/lib/file-store";
 import { DroidInteractionDialog } from "@/components/droid-interaction-dialog";
+import { ContextMaxWorkspace } from "@/components/contextmax-workspace";
 import { useDroidInteraction } from "@/hooks/use-droid-interaction";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -147,7 +148,7 @@ const SAMPLE_PRESETS: SamplePreset[] = [
 
 const emptySubscribe = () => () => {};
 
-export function WorkspaceShell() {
+function DroidStudiosWorkspace() {
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = React.useSyncExternalStore(
     emptySubscribe,
@@ -503,7 +504,7 @@ export function WorkspaceShell() {
 
   return (
     <div
-      className="flex h-screen w-screen overflow-hidden bg-background text-foreground"
+      className="flex h-full w-full overflow-hidden bg-background text-foreground"
       onDragOver={(e) => {
         e.preventDefault();
         setIsDragging(true);
@@ -1084,6 +1085,26 @@ export function WorkspaceShell() {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+export function WorkspaceShell() {
+  const [mode, setMode] = React.useState<"contextmax" | "droid">("contextmax");
+  return (
+    <div className="flex h-screen w-screen flex-col overflow-hidden bg-background text-foreground">
+      <header className="flex h-12 shrink-0 items-center justify-between border-b border-border bg-card px-4">
+        <div className="flex items-center gap-2">
+          <div className="flex size-6 items-center justify-center rounded-md bg-foreground font-mono text-[11px] font-bold text-background">S</div>
+          <span className="text-sm font-semibold tracking-[-0.02em]">savant-oss</span>
+          <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">SubQ Savant 1.4 + Factory Droid</span>
+        </div>
+        <nav aria-label="Workspace mode" className="flex rounded-lg border border-border bg-muted/30 p-0.5">
+          <button type="button" aria-pressed={mode === "contextmax"} onClick={() => setMode("contextmax")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "contextmax" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>ContextMax OSS</button>
+          <button type="button" aria-pressed={mode === "droid"} onClick={() => setMode("droid")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "droid" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Droid Studios</button>
+        </nav>
+      </header>
+      <div className="min-h-0 flex-1">{mode === "contextmax" ? <ContextMaxWorkspace /> : <DroidStudiosWorkspace />}</div>
     </div>
   );
 }

@@ -33,8 +33,11 @@ export interface PublishGateLimits {
   maxChangedFiles?: number;
 }
 
+export type PublishIssueAvailability = "available" | "claimed" | "has_pr" | "closed";
+
 export interface PublishGateInput {
   policyVerdict: PublishPolicyVerdict;
+  issueAvailability: PublishIssueAvailability;
   humanApprovedPublish?: boolean;
   diff: GitDiffEvidence;
   limits?: PublishGateLimits;
@@ -204,6 +207,16 @@ export function evaluatePublishGate(input: PublishGateInput): PublishGateResult 
       : policyAllowed
         ? "Repository policy and required human approval permit publication."
         : "Human approval is required for human-supervised or unclear repository policy.",
+  );
+
+  const issueAvailable = input.issueAvailability === "available";
+  check(
+    checks,
+    "issue_availability",
+    issueAvailable,
+    issueAvailable
+      ? "The live GitHub issue is available for an external contribution."
+      : `External publication is blocked because issue availability is ${input.issueAvailability}; local benchmark evidence may still be exported.`,
   );
 
   const diffSizeAllowed =

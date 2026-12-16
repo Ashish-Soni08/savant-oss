@@ -1,3 +1,5 @@
+import type { ExecutionRecord } from "./execution-types";
+
 export const TOKEN_COUNT_KIND = "estimated_chars_div_4" as const;
 
 export type TokenCountKind = typeof TOKEN_COUNT_KIND;
@@ -263,12 +265,52 @@ export interface StoredRun {
   options: {
     k: number;
     reasoningEffort: ReasoningEffort;
+    benchmarkOnly?: boolean;
   };
   savant?: SavantRunResult;
   rag?: RagRunResult;
   comparison?: AblationComparison;
+  execution?: ExecutionRecord;
   error?: string;
 }
+
+export interface CorpusManifestTelemetry {
+  formatVersion: 1;
+  corpusHash: string;
+  commit: string | null;
+  tokenCountKind: TokenCountKind;
+  totals: CorpusTotals;
+  directories: CorpusDirectorySummary[];
+  exclusionBreakdown: Array<{ reason: string; count: number }>;
+  excludedPreview: CorpusExclusion[];
+}
+
+export type IssueTelemetry = Pick<
+  IssuePreflight,
+  | "owner"
+  | "repo"
+  | "number"
+  | "url"
+  | "title"
+  | "state"
+  | "assignees"
+  | "linkedPullRequests"
+  | "availability"
+  | "evidence"
+>;
+
+export type ClientSavantRunResult = Omit<SavantRunResult, "content">;
+export type ClientRetrievedChunk = Omit<RetrievedChunk, "text">;
+export type ClientRagRetrievalReport = Omit<RagRetrievalReport, "chunks"> & {
+  chunks: ClientRetrievedChunk[];
+};
+export type ClientRagRunResult = Omit<RagRunResult, "content" | "retrieval"> & {
+  retrieval: ClientRagRetrievalReport;
+};
+export type ClientStoredRun = Omit<StoredRun, "savant" | "rag"> & {
+  savant?: ClientSavantRunResult;
+  rag?: ClientRagRunResult;
+};
 
 export interface RunSummary {
   runId: string;
