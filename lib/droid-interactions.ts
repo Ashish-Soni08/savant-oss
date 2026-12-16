@@ -1,3 +1,5 @@
+import type { DroidExecutionPhase } from "./savant-oss/execution-types";
+
 const DEFAULT_INTERACTION_TIMEOUT_MS = 10 * 60 * 1000;
 const DEFAULT_LONG_POLL_MS = 25_000;
 
@@ -28,12 +30,21 @@ export interface DroidQuestionInteraction extends DroidInteractionBase {
 }
 
 export interface DroidSpecApprovalInteraction extends DroidInteractionBase {
-  kind: "spec_approval";
+  kind: "spec_approval" | "phase_approval";
   title: string;
   planContent: string;
+  phase?: DroidExecutionPhase;
 }
 
-export type DroidInteraction = DroidQuestionInteraction | DroidSpecApprovalInteraction;
+export interface DroidPhaseApprovalInteraction extends DroidSpecApprovalInteraction {
+  kind: "phase_approval";
+  phase: DroidExecutionPhase;
+}
+
+export type DroidInteraction =
+  | DroidQuestionInteraction
+  | DroidSpecApprovalInteraction
+  | DroidPhaseApprovalInteraction;
 
 export type DroidQuestionResponse =
   | {
@@ -135,9 +146,12 @@ function sanitizeQuestionResponse(
   };
 }
 
-function sanitizeSpecApprovalResponse(raw: unknown): DroidSpecApprovalResponse {
+function sanitizeSpecApprovalResponse(
+  raw: unknown,
+  kind: "spec approval" | "phase approval" = "spec approval",
+): DroidSpecApprovalResponse {
   if (!isRecord(raw)) {
-    throw new Error("Invalid spec approval response payload.");
+    throw new Error(`Invalid ${kind} response payload.`);
   }
   if (raw.outcome === "approved") return { outcome: "approved" };
   if (raw.outcome === "cancelled") return { outcome: "cancelled" };
@@ -148,7 +162,7 @@ function sanitizeSpecApprovalResponse(raw: unknown): DroidSpecApprovalResponse {
     }
     return { outcome: "changes_requested", feedback };
   }
-  throw new Error(`Unsupported spec approval outcome: ${String(raw.outcome ?? "")}`);
+  throw new Error(`Unsupported ${kind} outcome: ${String(raw.outcome ?? "")}`);
 }
 
 export class DroidInteractionBroker {
@@ -251,6 +265,29 @@ export class DroidInteractionBroker {
     return this.register(interaction, signal) as Promise<DroidSpecApprovalResponse>;
   }
 
+  requestPhaseApproval(
+    threadId: string,
+    payload: {
+      phase: DroidExecutionPhase;
+      title: string;
+      planContent: string;
+      simulated?: boolean;
+    },
+    signal?: AbortSignal,
+  ): Promise<DroidSpecApprovalResponse> {
+    const interaction: DroidPhaseApprovalInteraction = {
+      id: crypto.randomUUID(),
+      threadId,
+      kind: "phase_approval",
+      phase: payload.phase,
+      title: payload.title,
+      planContent: payload.planContent,
+      simulated: payload.simulated,
+      createdAt: Date.now(),
+    };
+    return this.register(interaction, signal) as Promise<DroidSpecApprovalResponse>;
+  }
+
   respond(threadId: string, interactionId: string, rawResponse: unknown): {
     accepted: boolean;
     sanitized?: DroidInteractionResponse;
@@ -262,7 +299,10 @@ export class DroidInteractionBroker {
     const sanitized =
       pending.interaction.kind === "question"
         ? sanitizeQuestionResponse(pending.interaction, rawResponse)
-        : sanitizeSpecApprovalResponse(rawResponse);
+        : sanitizeSpecApprovalResponse(
+            rawResponse,
+            pending.interaction.kind === "phase_approval" ? "phase approval" : "spec approval",
+          );
 
     this.settle(interactionId, sanitized);
     return { accepted: true, sanitized };
@@ -381,6 +421,19 @@ export function requestDroidSpecApproval(
   signal?: AbortSignal,
 ) {
   return getDroidInteractionBroker().requestSpecApproval(threadId, payload, signal);
+}
+
+export function requestDroidPhaseApproval(
+  threadId: string,
+  payload: {
+    phase: DroidExecutionPhase;
+    title: string;
+    planContent: string;
+    simulated?: boolean;
+  },
+  signal?: AbortSignal,
+) {
+  return getDroidInteractionBroker().requestPhaseApproval(threadId, payload, signal);
 }
 
 export function waitForDroidInteractionChange(

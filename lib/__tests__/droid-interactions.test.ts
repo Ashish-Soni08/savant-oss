@@ -97,7 +97,40 @@ describe("DroidInteractionBroker", () => {
       outcome: "changes_requested",
       feedback: "Add rollback script before backfill.",
     });
+    expect(broker.lastResolved(threadId)?.response).toEqual({
+      outcome: "changes_requested",
+      feedback: "Add rollback script before backfill.",
+    });
   });
+
+  it.each(["red_test_write", "minimal_fix_apply", "external_publish"] as const)(
+    "preserves request_changes feedback for %s phase approval",
+    async (phase) => {
+      const broker = new DroidInteractionBroker(5_000);
+      const threadId = `thread-phase-${phase}`;
+      const pendingPromise = broker.requestPhaseApproval(threadId, {
+        phase,
+        title: `Approve ${phase}`,
+        planContent: "Review the exact scoped action.",
+      });
+      const current = broker.current(threadId);
+      expect(current?.kind).toBe("phase_approval");
+      expect(current?.kind === "phase_approval" ? current.phase : undefined).toBe(phase);
+
+      const feedback = `Revise ${phase} before continuing.`;
+      const submit = broker.respond(threadId, current!.id, {
+        outcome: "changes_requested",
+        feedback,
+      });
+      expect(submit.accepted).toBe(true);
+      expect(submit.sanitized).toEqual({ outcome: "changes_requested", feedback });
+      expect(await pendingPromise).toEqual({ outcome: "changes_requested", feedback });
+      expect(broker.lastResolved(threadId)?.response).toEqual({
+        outcome: "changes_requested",
+        feedback,
+      });
+    },
+  );
 
   it("cancels pending interaction on abort signal and thread cancellation", async () => {
     const broker = new DroidInteractionBroker(5_000);
