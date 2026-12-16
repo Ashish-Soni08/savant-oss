@@ -21,6 +21,9 @@
 # runtime uploads & ffmpeg clips
 /.openui-uploads/
 
+# deterministic corpus manifests, retrieval caches, and benchmark runs
+.savant-oss/
+
 # misc
 .DS_Store
 *.pem
