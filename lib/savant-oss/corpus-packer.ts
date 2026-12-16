@@ -186,7 +186,7 @@ async function writePart(
 
 export async function packCorpus(options: PackCorpusOptions): Promise<PackCorpusResult> {
   const repoPath = resolve(options.repoPath);
-  const outputRoot = resolve(options.outputRoot ?? join(repoPath, ".savant-oss"));
+  const outputRoot = resolve(/*turbopackIgnore: true*/ options.outputRoot ?? join(repoPath, ".savant-oss"));
   const manifestsRoot = join(outputRoot, "manifests");
   await mkdir(manifestsRoot, { recursive: true });
 

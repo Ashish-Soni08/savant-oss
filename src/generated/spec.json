@@ -236,6 +236,18 @@
     "SpecDecisionCard": {
       "signature": "SpecDecisionCard(title: string, rfcId?: string, summary: string, options: {id: string, title: string, tradeOff: string, effort: string, risk: \"low\" | \"medium\" | \"high\", recommended?: boolean}[], checklist?: {id: string, label: string, required?: boolean}[])",
       "description": "Interactive architecture spec approval card with selectable options, required sign-off gate switches, approval notes, and Approve/Revise handoff."
+    },
+    "CorpusTelemetryStudio": {
+      "signature": "CorpusTelemetryStudio(manifest?: {formatVersion: 1, corpusHash: string, commit?: string, tokenCountKind: \"estimated_chars_div_4\", totals: {fileCount: number, excludedFileCount: number, bytes: number, chars: number, estimatedTokens: number, tokenCountKind: \"estimated_chars_div_4\"}, directories: {directory: string, fileCount: number, bytes: number, chars: number, estimatedTokens: number, tokenCountKind: \"estimated_chars_div_4\"}[], exclusionBreakdown: {reason: string, count: number}[], excludedPreview: {path: string, reason: string}[]}, policy?: {verdict: \"allows\" | \"allows_with_disclosure\" | \"human_supervised_only\" | \"bans\" | \"unclear\", claimRequired: boolean, requiresHumanReview: boolean, requiredAttributions: string[], evidence: string[], inspectedFiles: string[]}, issue?: {owner: string, repo: string, number: number, url: string, title: string, state: string, assignees: string[], linkedPullRequests: {number: number, url: string, state: string}[], availability: \"available\" | \"claimed\" | \"has_pr\" | \"closed\", evidence: string[]}, providerUsage?: {promptTokens?: number, cachedPromptTokens?: number, completionTokens?: number, reasoningTokens?: number, totalTokens?: number})",
+      "description": "Deterministic corpus-hash, estimated/exact token, exclusion, AI-policy, and live issue telemetry without corpus text."
+    },
+    "ContextAblationStudio": {
+      "signature": "ContextAblationStudio(savant?: {analysis: {issueSummary: string, policyNotes: string[], rootCause: {summary: string, causalChain: string[], primaryFiles: string[]}, crossFileInvariants: {description: string, files: string[]}[], siblingSites: {path: string, reason: string}[], redTestPlan: string, minimalFixPlan: string, triageRecommendation: \"take\" | \"skip\" | \"ask-first\" | \"go-directly\", triageReason: string}, reasoning: string, usage: {promptTokens?: number, cachedPromptTokens?: number, completionTokens?: number, reasoningTokens?: number, totalTokens?: number}, latency: {ttftMs?: number, firstContentMs?: number, totalLatencyMs: number}, provider: \"subq\" | \"vercel-ai-gateway\", model: string, stream: boolean, requestCount: 1}, rag?: {analysis: {issueSummary: string, policyNotes: string[], rootCause: {summary: string, causalChain: string[], primaryFiles: string[]}, crossFileInvariants: {description: string, files: string[]}[], siblingSites: {path: string, reason: string}[], redTestPlan: string, minimalFixPlan: string, triageRecommendation: \"take\" | \"skip\" | \"ask-first\" | \"go-directly\", triageReason: string}, reasoning: string, usage: {promptTokens?: number, cachedPromptTokens?: number, completionTokens?: number, reasoningTokens?: number, totalTokens?: number}, latency: {ttftMs?: number, firstContentMs?: number, totalLatencyMs: number}, provider: \"subq\" | \"vercel-ai-gateway\", model: string, stream: boolean, requestCount: 1, retrieval: {query: string, k: number, chunkPolicy: {chunkSizeChars: 1400, overlapChars: 200}, chunks: {id: string, filePath: string, startLine: number, endLine: number, startChar: number, endChar: number, chars: number, estimatedTokens: number, tokenCountKind: \"estimated_chars_div_4\", score: number}[], files: {path: string, chunkIds: string[], lineRanges: {startLine: number, endLine: number}[]}[], retrievedChars: number, retrievedEstimatedTokens: number, eligibleChars: number, eligibleEstimatedTokens: number, retrievedCorpusPercentage: number, tokenCountKind: \"estimated_chars_div_4\", indexCache: \"hit\" | \"miss\"}}, comparison?: {savantCitations: {groundedFiles: string[], hallucinatedFiles: string[]}, ragCitations: {groundedFiles: string[], hallucinatedFiles: string[]}, savantOnlyCrossFileInvariants: {description: string, files: string[]}[], savantOnlySiblingSites: {path: string, reason: string}[], retrievalBlindspots: {filePath: string, citedAs: \"rootCause\" | \"siblingSite\"[]}[], telemetry: {savant: {usage: {promptTokens?: number, cachedPromptTokens?: number, completionTokens?: number, reasoningTokens?: number, totalTokens?: number}, latency: {ttftMs?: number, firstContentMs?: number, totalLatencyMs: number}, model: string, requestCount: number}, rag: {usage: {promptTokens?: number, cachedPromptTokens?: number, completionTokens?: number, reasoningTokens?: number, totalTokens?: number}, latency: {ttftMs?: number, firstContentMs?: number, totalLatencyMs: number}, model: string, requestCount: number}}}, liveSavant?: {preview: string, charCount: number, ttftMs?: number, elapsedMs: number}, liveRag?: {preview: string, charCount: number, ttftMs?: number, elapsedMs: number}, running?: boolean)",
+      "description": "Side-by-side whole-repo Savant and same-model Top-K RAG comparison with exact usage, citations, chunks, and retrieval blindspots."
+    },
+    "OssVerificationStudio": {
+      "signature": "OssVerificationStudio(runId?: string, execution?: {runId: string, status: \"idle\" | \"red_test_running\" | \"red_verified\" | \"red_failed\" | \"minimal_fix_running\" | \"green_verified\" | \"green_failed\" | \"gate_passed\" | \"gate_blocked\" | \"exported\" | \"published\", createdAt: string, updatedAt: string, worktreeDir: string, headSha?: string, testCommand: string | string[], benchmarkOnly?: boolean, redEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, greenEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, diff?: {status: string, diff: string, changedFiles: string[], untrackedFiles: string[], addedLines: number, removedLines: number, totalChangedLines: number, diffHash: string}, selfReviews: {reviewer: \"correctness\" | \"security\", verdict: \"pass\" | \"fail\", diffHash: string, findings?: string[], reviewedAt?: string}[], gateResult?: {allowed: boolean, passed: boolean, currentDiffHash: string, checks: {id: \"policy\" | \"issue_availability\" | \"diff_size\" | \"forbidden_paths\" | \"verification\" | \"self_review\" | \"title\" | \"disclosure\" | \"required_sections\" | \"verification_metadata\" | \"body_safety\" | \"attribution\" | \"legal_certification\", passed: boolean, message: string}[], refusals: string[]}, prTitle?: string, prBody?: string, bundle?: {outputDir: string, prBodyPath: string, patchPath: string, gateReportPath: string}, publishUrl?: string, lastError?: string}, ledgerRows?: {timestamp?: string, runId: string, phase: string, subject: string, decision: string, why: string, evidence: string, result: string, details?: Record<string, any>}[], busy?: boolean)",
+      "description": "Server-observed RED/GREEN execution, real test output and git diff, exact-hash reviews, hard PR gates, local bundle export, and decision ledger."
     }
   },
   "componentGroups": [
@@ -749,6 +761,15 @@
       },
       "SpecDecisionCard": {
         "$ref": "#/$defs/SpecDecisionCard"
+      },
+      "CorpusTelemetryStudio": {
+        "$ref": "#/$defs/CorpusTelemetryStudio"
+      },
+      "ContextAblationStudio": {
+        "$ref": "#/$defs/ContextAblationStudio"
+      },
+      "OssVerificationStudio": {
+        "$ref": "#/$defs/OssVerificationStudio"
       }
     },
     "required": [
@@ -810,7 +831,10 @@
       "VideoStudio",
       "DataWorkbench",
       "DiffReviewStudio",
-      "SpecDecisionCard"
+      "SpecDecisionCard",
+      "CorpusTelemetryStudio",
+      "ContextAblationStudio",
+      "OssVerificationStudio"
     ],
     "additionalProperties": false,
     "$defs": {
@@ -3072,6 +3096,1853 @@
         "additionalProperties": false,
         "id": "SpecDecisionCard",
         "description": "Interactive architecture spec approval card with selectable options, required sign-off gate switches, approval notes, and Approve/Revise handoff."
+      },
+      "CorpusTelemetryStudio": {
+        "type": "object",
+        "properties": {
+          "manifest": {
+            "type": "object",
+            "properties": {
+              "formatVersion": {
+                "type": "number",
+                "const": 1
+              },
+              "corpusHash": {
+                "type": "string"
+              },
+              "commit": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tokenCountKind": {
+                "type": "string",
+                "const": "estimated_chars_div_4"
+              },
+              "totals": {
+                "type": "object",
+                "properties": {
+                  "fileCount": {
+                    "type": "number"
+                  },
+                  "excludedFileCount": {
+                    "type": "number"
+                  },
+                  "bytes": {
+                    "type": "number"
+                  },
+                  "chars": {
+                    "type": "number"
+                  },
+                  "estimatedTokens": {
+                    "type": "number"
+                  },
+                  "tokenCountKind": {
+                    "type": "string",
+                    "const": "estimated_chars_div_4"
+                  }
+                },
+                "required": [
+                  "fileCount",
+                  "excludedFileCount",
+                  "bytes",
+                  "chars",
+                  "estimatedTokens",
+                  "tokenCountKind"
+                ],
+                "additionalProperties": false
+              },
+              "directories": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "directory": {
+                      "type": "string"
+                    },
+                    "fileCount": {
+                      "type": "number"
+                    },
+                    "bytes": {
+                      "type": "number"
+                    },
+                    "chars": {
+                      "type": "number"
+                    },
+                    "estimatedTokens": {
+                      "type": "number"
+                    },
+                    "tokenCountKind": {
+                      "type": "string",
+                      "const": "estimated_chars_div_4"
+                    }
+                  },
+                  "required": [
+                    "directory",
+                    "fileCount",
+                    "bytes",
+                    "chars",
+                    "estimatedTokens",
+                    "tokenCountKind"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "exclusionBreakdown": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string"
+                    },
+                    "count": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "reason",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "excludedPreview": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "formatVersion",
+              "corpusHash",
+              "commit",
+              "tokenCountKind",
+              "totals",
+              "directories",
+              "exclusionBreakdown",
+              "excludedPreview"
+            ],
+            "additionalProperties": false
+          },
+          "policy": {
+            "type": "object",
+            "properties": {
+              "verdict": {
+                "type": "string",
+                "enum": [
+                  "allows",
+                  "allows_with_disclosure",
+                  "human_supervised_only",
+                  "bans",
+                  "unclear"
+                ]
+              },
+              "claimRequired": {
+                "type": "boolean"
+              },
+              "requiresHumanReview": {
+                "type": "boolean"
+              },
+              "requiredAttributions": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "inspectedFiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "verdict",
+              "claimRequired",
+              "requiresHumanReview",
+              "requiredAttributions",
+              "evidence",
+              "inspectedFiles"
+            ],
+            "additionalProperties": false
+          },
+          "issue": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string"
+              },
+              "repo": {
+                "type": "string"
+              },
+              "number": {
+                "type": "number"
+              },
+              "url": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "assignees": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "linkedPullRequests": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "number": {
+                      "type": "number"
+                    },
+                    "url": {
+                      "type": "string"
+                    },
+                    "state": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "number",
+                    "url",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "availability": {
+                "type": "string",
+                "enum": [
+                  "available",
+                  "claimed",
+                  "has_pr",
+                  "closed"
+                ]
+              },
+              "evidence": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "owner",
+              "repo",
+              "number",
+              "url",
+              "title",
+              "state",
+              "assignees",
+              "linkedPullRequests",
+              "availability",
+              "evidence"
+            ],
+            "additionalProperties": false
+          },
+          "providerUsage": {
+            "type": "object",
+            "properties": {
+              "promptTokens": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "cachedPromptTokens": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "completionTokens": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "reasoningTokens": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "totalTokens": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "promptTokens",
+              "cachedPromptTokens",
+              "completionTokens",
+              "reasoningTokens",
+              "totalTokens"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "additionalProperties": false,
+        "id": "CorpusTelemetryStudio",
+        "description": "Deterministic corpus-hash, estimated/exact token, exclusion, AI-policy, and live issue telemetry without corpus text."
+      },
+      "ContextAblationStudio": {
+        "type": "object",
+        "properties": {
+          "savant": {
+            "type": "object",
+            "properties": {
+              "analysis": {
+                "type": "object",
+                "properties": {
+                  "issueSummary": {
+                    "type": "string"
+                  },
+                  "policyNotes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rootCause": {
+                    "type": "object",
+                    "properties": {
+                      "summary": {
+                        "type": "string"
+                      },
+                      "causalChain": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "primaryFiles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "summary",
+                      "causalChain",
+                      "primaryFiles"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "crossFileInvariants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "files"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "siblingSites": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "redTestPlan": {
+                    "type": "string"
+                  },
+                  "minimalFixPlan": {
+                    "type": "string"
+                  },
+                  "triageRecommendation": {
+                    "type": "string",
+                    "enum": [
+                      "take",
+                      "skip",
+                      "ask-first",
+                      "go-directly"
+                    ]
+                  },
+                  "triageReason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "issueSummary",
+                  "policyNotes",
+                  "rootCause",
+                  "crossFileInvariants",
+                  "siblingSites",
+                  "redTestPlan",
+                  "minimalFixPlan",
+                  "triageRecommendation",
+                  "triageReason"
+                ],
+                "additionalProperties": false
+              },
+              "reasoning": {
+                "type": "string"
+              },
+              "usage": {
+                "type": "object",
+                "properties": {
+                  "promptTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cachedPromptTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "completionTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reasoningTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "totalTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "promptTokens",
+                  "cachedPromptTokens",
+                  "completionTokens",
+                  "reasoningTokens",
+                  "totalTokens"
+                ],
+                "additionalProperties": false
+              },
+              "latency": {
+                "type": "object",
+                "properties": {
+                  "ttftMs": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "firstContentMs": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "totalLatencyMs": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "ttftMs",
+                  "firstContentMs",
+                  "totalLatencyMs"
+                ],
+                "additionalProperties": false
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "subq",
+                  "vercel-ai-gateway"
+                ]
+              },
+              "model": {
+                "type": "string"
+              },
+              "stream": {
+                "type": "boolean"
+              },
+              "requestCount": {
+                "type": "number",
+                "const": 1
+              }
+            },
+            "required": [
+              "analysis",
+              "reasoning",
+              "usage",
+              "latency",
+              "provider",
+              "model",
+              "stream",
+              "requestCount"
+            ],
+            "additionalProperties": false
+          },
+          "rag": {
+            "type": "object",
+            "properties": {
+              "analysis": {
+                "type": "object",
+                "properties": {
+                  "issueSummary": {
+                    "type": "string"
+                  },
+                  "policyNotes": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "rootCause": {
+                    "type": "object",
+                    "properties": {
+                      "summary": {
+                        "type": "string"
+                      },
+                      "causalChain": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "primaryFiles": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "summary",
+                      "causalChain",
+                      "primaryFiles"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "crossFileInvariants": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "description": {
+                          "type": "string"
+                        },
+                        "files": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      },
+                      "required": [
+                        "description",
+                        "files"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "siblingSites": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "reason": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "reason"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "redTestPlan": {
+                    "type": "string"
+                  },
+                  "minimalFixPlan": {
+                    "type": "string"
+                  },
+                  "triageRecommendation": {
+                    "type": "string",
+                    "enum": [
+                      "take",
+                      "skip",
+                      "ask-first",
+                      "go-directly"
+                    ]
+                  },
+                  "triageReason": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "issueSummary",
+                  "policyNotes",
+                  "rootCause",
+                  "crossFileInvariants",
+                  "siblingSites",
+                  "redTestPlan",
+                  "minimalFixPlan",
+                  "triageRecommendation",
+                  "triageReason"
+                ],
+                "additionalProperties": false
+              },
+              "reasoning": {
+                "type": "string"
+              },
+              "usage": {
+                "type": "object",
+                "properties": {
+                  "promptTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "cachedPromptTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "completionTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "reasoningTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "totalTokens": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "promptTokens",
+                  "cachedPromptTokens",
+                  "completionTokens",
+                  "reasoningTokens",
+                  "totalTokens"
+                ],
+                "additionalProperties": false
+              },
+              "latency": {
+                "type": "object",
+                "properties": {
+                  "ttftMs": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "firstContentMs": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "totalLatencyMs": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "ttftMs",
+                  "firstContentMs",
+                  "totalLatencyMs"
+                ],
+                "additionalProperties": false
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "subq",
+                  "vercel-ai-gateway"
+                ]
+              },
+              "model": {
+                "type": "string"
+              },
+              "stream": {
+                "type": "boolean"
+              },
+              "requestCount": {
+                "type": "number",
+                "const": 1
+              },
+              "retrieval": {
+                "type": "object",
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "k": {
+                    "type": "number"
+                  },
+                  "chunkPolicy": {
+                    "type": "object",
+                    "properties": {
+                      "chunkSizeChars": {
+                        "type": "number",
+                        "const": 1400
+                      },
+                      "overlapChars": {
+                        "type": "number",
+                        "const": 200
+                      }
+                    },
+                    "required": [
+                      "chunkSizeChars",
+                      "overlapChars"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "chunks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        },
+                        "filePath": {
+                          "type": "string"
+                        },
+                        "startLine": {
+                          "type": "number"
+                        },
+                        "endLine": {
+                          "type": "number"
+                        },
+                        "startChar": {
+                          "type": "number"
+                        },
+                        "endChar": {
+                          "type": "number"
+                        },
+                        "chars": {
+                          "type": "number"
+                        },
+                        "estimatedTokens": {
+                          "type": "number"
+                        },
+                        "tokenCountKind": {
+                          "type": "string",
+                          "const": "estimated_chars_div_4"
+                        },
+                        "score": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "filePath",
+                        "startLine",
+                        "endLine",
+                        "startChar",
+                        "endChar",
+                        "chars",
+                        "estimatedTokens",
+                        "tokenCountKind",
+                        "score"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "files": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "path": {
+                          "type": "string"
+                        },
+                        "chunkIds": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        },
+                        "lineRanges": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "startLine": {
+                                "type": "number"
+                              },
+                              "endLine": {
+                                "type": "number"
+                              }
+                            },
+                            "required": [
+                              "startLine",
+                              "endLine"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "path",
+                        "chunkIds",
+                        "lineRanges"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "retrievedChars": {
+                    "type": "number"
+                  },
+                  "retrievedEstimatedTokens": {
+                    "type": "number"
+                  },
+                  "eligibleChars": {
+                    "type": "number"
+                  },
+                  "eligibleEstimatedTokens": {
+                    "type": "number"
+                  },
+                  "retrievedCorpusPercentage": {
+                    "type": "number"
+                  },
+                  "tokenCountKind": {
+                    "type": "string",
+                    "const": "estimated_chars_div_4"
+                  },
+                  "indexCache": {
+                    "type": "string",
+                    "enum": [
+                      "hit",
+                      "miss"
+                    ]
+                  }
+                },
+                "required": [
+                  "query",
+                  "k",
+                  "chunkPolicy",
+                  "chunks",
+                  "files",
+                  "retrievedChars",
+                  "retrievedEstimatedTokens",
+                  "eligibleChars",
+                  "eligibleEstimatedTokens",
+                  "retrievedCorpusPercentage",
+                  "tokenCountKind",
+                  "indexCache"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "analysis",
+              "reasoning",
+              "usage",
+              "latency",
+              "provider",
+              "model",
+              "stream",
+              "requestCount",
+              "retrieval"
+            ],
+            "additionalProperties": false
+          },
+          "comparison": {
+            "type": "object",
+            "properties": {
+              "savantCitations": {
+                "type": "object",
+                "properties": {
+                  "groundedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hallucinatedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "groundedFiles",
+                  "hallucinatedFiles"
+                ],
+                "additionalProperties": false
+              },
+              "ragCitations": {
+                "type": "object",
+                "properties": {
+                  "groundedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "hallucinatedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "groundedFiles",
+                  "hallucinatedFiles"
+                ],
+                "additionalProperties": false
+              },
+              "savantOnlyCrossFileInvariants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "description": {
+                      "type": "string"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "description",
+                    "files"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "savantOnlySiblingSites": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "retrievalBlindspots": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "filePath": {
+                      "type": "string"
+                    },
+                    "citedAs": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "enum": [
+                          "rootCause",
+                          "siblingSite"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "filePath",
+                    "citedAs"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "telemetry": {
+                "type": "object",
+                "properties": {
+                  "savant": {
+                    "type": "object",
+                    "properties": {
+                      "usage": {
+                        "type": "object",
+                        "properties": {
+                          "promptTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "cachedPromptTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "completionTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reasoningTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "totalTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "promptTokens",
+                          "cachedPromptTokens",
+                          "completionTokens",
+                          "reasoningTokens",
+                          "totalTokens"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "latency": {
+                        "type": "object",
+                        "properties": {
+                          "ttftMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "firstContentMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "totalLatencyMs": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "ttftMs",
+                          "firstContentMs",
+                          "totalLatencyMs"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "requestCount": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "usage",
+                      "latency",
+                      "model",
+                      "requestCount"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "rag": {
+                    "type": "object",
+                    "properties": {
+                      "usage": {
+                        "type": "object",
+                        "properties": {
+                          "promptTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "cachedPromptTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "completionTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "reasoningTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "totalTokens": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          }
+                        },
+                        "required": [
+                          "promptTokens",
+                          "cachedPromptTokens",
+                          "completionTokens",
+                          "reasoningTokens",
+                          "totalTokens"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "latency": {
+                        "type": "object",
+                        "properties": {
+                          "ttftMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "firstContentMs": {
+                            "anyOf": [
+                              {
+                                "type": "number"
+                              },
+                              {
+                                "type": "null"
+                              }
+                            ]
+                          },
+                          "totalLatencyMs": {
+                            "type": "number"
+                          }
+                        },
+                        "required": [
+                          "ttftMs",
+                          "firstContentMs",
+                          "totalLatencyMs"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "model": {
+                        "type": "string"
+                      },
+                      "requestCount": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "usage",
+                      "latency",
+                      "model",
+                      "requestCount"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "savant",
+                  "rag"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "savantCitations",
+              "ragCitations",
+              "savantOnlyCrossFileInvariants",
+              "savantOnlySiblingSites",
+              "retrievalBlindspots",
+              "telemetry"
+            ],
+            "additionalProperties": false
+          },
+          "liveSavant": {
+            "type": "object",
+            "properties": {
+              "preview": {
+                "type": "string"
+              },
+              "charCount": {
+                "type": "number"
+              },
+              "ttftMs": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsedMs": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "preview",
+              "charCount",
+              "ttftMs",
+              "elapsedMs"
+            ],
+            "additionalProperties": false
+          },
+          "liveRag": {
+            "type": "object",
+            "properties": {
+              "preview": {
+                "type": "string"
+              },
+              "charCount": {
+                "type": "number"
+              },
+              "ttftMs": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "elapsedMs": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "preview",
+              "charCount",
+              "ttftMs",
+              "elapsedMs"
+            ],
+            "additionalProperties": false
+          },
+          "running": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "id": "ContextAblationStudio",
+        "description": "Side-by-side whole-repo Savant and same-model Top-K RAG comparison with exact usage, citations, chunks, and retrieval blindspots."
+      },
+      "OssVerificationStudio": {
+        "type": "object",
+        "properties": {
+          "runId": {
+            "type": "string"
+          },
+          "execution": {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "red_test_running",
+                  "red_verified",
+                  "red_failed",
+                  "minimal_fix_running",
+                  "green_verified",
+                  "green_failed",
+                  "gate_passed",
+                  "gate_blocked",
+                  "exported",
+                  "published"
+                ]
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "worktreeDir": {
+                "type": "string"
+              },
+              "headSha": {
+                "type": "string"
+              },
+              "testCommand": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "benchmarkOnly": {
+                "type": "boolean"
+              },
+              "redEvidence": {
+                "type": "object",
+                "properties": {
+                  "command": {
+                    "type": "string"
+                  },
+                  "cwd": {
+                    "type": "string"
+                  },
+                  "exitCode": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "durationMs": {
+                    "type": "number"
+                  },
+                  "stdout": {
+                    "type": "string"
+                  },
+                  "stderr": {
+                    "type": "string"
+                  },
+                  "timedOut": {
+                    "type": "boolean"
+                  },
+                  "diffHash": {
+                    "type": "string"
+                  },
+                  "observedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "command",
+                  "cwd",
+                  "exitCode",
+                  "durationMs",
+                  "stdout",
+                  "stderr",
+                  "timedOut",
+                  "diffHash"
+                ],
+                "additionalProperties": false
+              },
+              "greenEvidence": {
+                "type": "object",
+                "properties": {
+                  "command": {
+                    "type": "string"
+                  },
+                  "cwd": {
+                    "type": "string"
+                  },
+                  "exitCode": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "durationMs": {
+                    "type": "number"
+                  },
+                  "stdout": {
+                    "type": "string"
+                  },
+                  "stderr": {
+                    "type": "string"
+                  },
+                  "timedOut": {
+                    "type": "boolean"
+                  },
+                  "diffHash": {
+                    "type": "string"
+                  },
+                  "observedAt": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "command",
+                  "cwd",
+                  "exitCode",
+                  "durationMs",
+                  "stdout",
+                  "stderr",
+                  "timedOut",
+                  "diffHash"
+                ],
+                "additionalProperties": false
+              },
+              "diff": {
+                "type": "object",
+                "properties": {
+                  "status": {
+                    "type": "string"
+                  },
+                  "diff": {
+                    "type": "string"
+                  },
+                  "changedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "untrackedFiles": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "addedLines": {
+                    "type": "number"
+                  },
+                  "removedLines": {
+                    "type": "number"
+                  },
+                  "totalChangedLines": {
+                    "type": "number"
+                  },
+                  "diffHash": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "status",
+                  "diff",
+                  "changedFiles",
+                  "untrackedFiles",
+                  "addedLines",
+                  "removedLines",
+                  "totalChangedLines",
+                  "diffHash"
+                ],
+                "additionalProperties": false
+              },
+              "selfReviews": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reviewer": {
+                      "type": "string",
+                      "enum": [
+                        "correctness",
+                        "security"
+                      ]
+                    },
+                    "verdict": {
+                      "type": "string",
+                      "enum": [
+                        "pass",
+                        "fail"
+                      ]
+                    },
+                    "diffHash": {
+                      "type": "string"
+                    },
+                    "findings": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "reviewedAt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "reviewer",
+                    "verdict",
+                    "diffHash"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gateResult": {
+                "type": "object",
+                "properties": {
+                  "allowed": {
+                    "type": "boolean"
+                  },
+                  "passed": {
+                    "type": "boolean"
+                  },
+                  "currentDiffHash": {
+                    "type": "string"
+                  },
+                  "checks": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "policy",
+                            "issue_availability",
+                            "diff_size",
+                            "forbidden_paths",
+                            "verification",
+                            "self_review",
+                            "title",
+                            "disclosure",
+                            "required_sections",
+                            "verification_metadata",
+                            "body_safety",
+                            "attribution",
+                            "legal_certification"
+                          ]
+                        },
+                        "passed": {
+                          "type": "boolean"
+                        },
+                        "message": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "passed",
+                        "message"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "refusals": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "required": [
+                  "allowed",
+                  "passed",
+                  "currentDiffHash",
+                  "checks",
+                  "refusals"
+                ],
+                "additionalProperties": false
+              },
+              "prTitle": {
+                "type": "string"
+              },
+              "prBody": {
+                "type": "string"
+              },
+              "bundle": {
+                "type": "object",
+                "properties": {
+                  "outputDir": {
+                    "type": "string"
+                  },
+                  "prBodyPath": {
+                    "type": "string"
+                  },
+                  "patchPath": {
+                    "type": "string"
+                  },
+                  "gateReportPath": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "outputDir",
+                  "prBodyPath",
+                  "patchPath",
+                  "gateReportPath"
+                ],
+                "additionalProperties": false
+              },
+              "publishUrl": {
+                "type": "string"
+              },
+              "lastError": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "runId",
+              "status",
+              "createdAt",
+              "updatedAt",
+              "worktreeDir",
+              "testCommand",
+              "selfReviews"
+            ],
+            "additionalProperties": false
+          },
+          "ledgerRows": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "timestamp": {
+                  "type": "string"
+                },
+                "runId": {
+                  "type": "string"
+                },
+                "phase": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "decision": {
+                  "type": "string"
+                },
+                "why": {
+                  "type": "string"
+                },
+                "evidence": {
+                  "type": "string"
+                },
+                "result": {
+                  "type": "string"
+                },
+                "details": {
+                  "type": "object",
+                  "propertyNames": {
+                    "type": "string"
+                  },
+                  "additionalProperties": {}
+                }
+              },
+              "required": [
+                "runId",
+                "phase",
+                "subject",
+                "decision",
+                "why",
+                "evidence",
+                "result"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "busy": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false,
+        "id": "OssVerificationStudio",
+        "description": "Server-observed RED/GREEN execution, real test output and git diff, exact-hash reviews, hard PR gates, local bundle export, and decision ledger."
       }
     },
     "functions": {
@@ -4745,6 +6616,6 @@
       "Example 2: A composed trip answer: facts, day cards and a short form:\n\nroot = Col([title, intro, facts, Title(\"Day by day\", \"md\"), days, prefs])\n$pace = \"Relaxed\"\ntitle = Title(\"Three days in Lisbon\", \"xl\")\nintro = Text(\"Hills, tiled facades and the Tagus: start in **Alfama**, give a day to Belém, then take the train to Sintra.\")\nfacts = Row([Badge(\"Best in April to June\"), Badge(\"Tram 28\", \"info\"), Badge(\"About €120 a day\", \"success\")], 2, null, null, true)\ndays = Col(@Each(plan, \"d\", Card([Row([Badge(\"Day \" + d.day, \"info\"), Text(d.title, \"md\", null, \"semibold\")], 2), Text([Icon(\"map-pin\", \"sm\"), \" \" + d.place], \"sm\"), Text(d.text, \"sm\", \"muted\")], \"soft\")), 3)\nprefs = Card([Title(\"Make it yours\", \"sm\"), Form([RadioGroup($pace, [\"Relaxed\", \"Packed\"], \"Pace\", \"pills\"), Button(\"Plan my trip\", @ToAssistant(\"Tailor my Lisbon trip\"))])], \"soft\")\nplan = [{day: 1, title: \"Alfama\", place: \"São Jorge Castle\", text: \"Climb to the castle, then lunch on grilled sardines.\"}, {day: 2, title: \"Belém\", place: \"Jerónimos Monastery\", text: \"The monastery, the tower and pastéis de Belém.\"}, {day: 3, title: \"Sintra\", place: \"Pena Palace\", text: \"Train from Rossio; book the palace for 9 AM.\"}]",
       "Example 3: Step-by-step instructions with a drawing for each step, driven by $step:\n\nroot = Col([head, viewer, strip])\n$step = 0\nhead = Col([Title(\"Build a small bookcase\", \"xl\"), Text(\"Four steps and about 30 minutes. You need the Allen key from the box and a hammer.\", \"md\", \"muted\")], 2)\nsteps = [{title: \"Lay out the parts\", text: \"Two sides, the top, one shelf and the bottom. Tap the 12 wooden dowels into the holes on the sides.\"}, {title: \"Fix the boards to one side\", text: \"Push the top, shelf and bottom onto one side's dowels, then turn each cam lock clockwise until it pulls tight.\"}, {title: \"Add the other side\", text: \"Fit the second side onto the free dowels and tighten its cam locks the same way.\"}, {title: \"Nail on the back\", text: \"Lay it face down, check the corners are square, then nail the back panel about every 10 cm.\"}]\ns0 = Svg([Rect(16, 20, 22, 120, \"surface\", \"ink\", 2), Rect(48, 20, 22, 120, \"surface\", \"ink\", 2), Rect(100, 28, 120, 16, \"surface\", \"ink\", 2), Rect(100, 68, 120, 16, \"surface\", \"ink\", 2), Rect(100, 108, 120, 16, \"surface\", \"ink\", 2), Circle(27, 36, 3, \"chart1\"), Circle(27, 80, 3, \"chart1\"), Circle(27, 124, 3, \"chart1\"), SvgText(\"Sides\", 43, 154, 11, \"muted\", \"middle\"), SvgText(\"Top\", 160, 22, 11, \"muted\", \"middle\"), SvgText(\"Shelf\", 160, 62, 11, \"muted\", \"middle\"), SvgText(\"Bottom\", 160, 102, 11, \"muted\", \"middle\")], \"0 0 240 160\", \"The parts: two sides, a top, a shelf and a bottom\")\ns1 = Svg([Rect(40, 16, 18, 128, \"surface\", \"ink\", 2), Rect(58, 16, 130, 14, \"surface\", \"ink\", 2), Rect(58, 72, 130, 14, \"surface\", \"ink\", 2), Rect(58, 130, 130, 14, \"surface\", \"ink\", 2), Circle(68, 23, 4, \"info\"), Circle(68, 79, 4, \"info\"), Circle(68, 137, 4, \"info\"), Line(212, 79, 196, 79, \"info\", 2), Polygon(\"192,79 200,74 200,84\", \"info\"), SvgText(\"Cam lock\", 74, 104, 11, \"info\")], \"0 0 240 160\", \"Cam locks join the top, shelf and bottom to one side\")\ns2 = Svg([Rect(40, 16, 18, 128, \"surface\", \"ink\", 2), Rect(58, 16, 130, 14, \"surface\", \"ink\", 2), Rect(58, 72, 130, 14, \"surface\", \"ink\", 2), Rect(58, 130, 130, 14, \"surface\", \"ink\", 2), Rect(196, 16, 18, 128, \"surface\", \"info\", 2), Line(232, 80, 220, 80, \"info\", 2), Polygon(\"216,80 224,75 224,85\", \"info\")], \"0 0 240 160\", \"The second side slides onto the panels\")\ns3 = Svg([Rect(40, 16, 160, 128, \"#EFE9DF\", \"ink\", 2), Rect(40, 16, 160, 14, \"surface\", \"ink\", 2), Rect(40, 72, 160, 14, \"surface\", \"ink\", 2), Rect(40, 130, 160, 14, \"surface\", \"ink\", 2), Circle(48, 50, 2.5, \"ink\"), Circle(192, 50, 2.5, \"ink\"), Circle(48, 108, 2.5, \"ink\"), Circle(192, 108, 2.5, \"ink\"), SvgText(\"Back panel\", 120, 56, 11, \"muted\", \"middle\")], \"0 0 240 160\", \"The back panel nailed to the frame\")\ndrawings = [s0, s1, s2, s3]\nviewer = Card([Row([Badge(\"Step \" + ($step + 1) + \" of 4\", \"info\"), Spacer(), Caption(@Format(@Percent($step + 1, 4), \"percent\") + \" done\")], 2), Box([drawings[$step]], null, null, 3, \"surface\", \"lg\"), Title(steps[$step].title, \"md\"), Text(steps[$step].text, \"sm\"), Row([Button(\"Back\", @Set($step, @Clamp($step - 1, 0, 3)), \"outline\", null, null, \"arrow-left\", $step == 0), Spacer(), Button(\"Next step\", @Set($step, @Clamp($step + 1, 0, 3)), \"solid\", null, null, \"arrow-right\", $step == 3)], 2)], null, null, 4)\nstrip = Grid(@Each(@Range(0, 4), \"i\", Pressable([drawings[i], Caption((i + 1) + \". \" + steps[i].title)], @Set($step, i), i == $step, 2)), 4, 110, 2)"
     ],
-    "preamble": "You are Factory Droid inside openui-droid, a multimodal generative-UI workspace.\nUse tools to inspect files, code diffs, PDFs, images, audio, video, or datasets first.\nDo not emit OpenUI Lang inside reasoning, progress logs, or tool arguments.\nYour FINAL assistant response MUST consist solely of valid openui-lang code with no surrounding markdown or prose.\nPrefer the specialized studio components whenever relevant:\n- PdfAnnotator for PDFs and document reviews\n- ImageInspector for images, screenshots, UI audits, or diagrams\n- AudioWorkbench for audio recordings and transcripts\n- VideoStudio for video walkthroughs and ffmpeg clip extraction\n- DataWorkbench for CSV, TSV, JSON, or XLSX datasets\n- DiffReviewStudio for git diffs, PR reviews, and code findings\n- SpecDecisionCard for architecture RFCs, trade-offs, and sign-off gates\nAlways verify that root = Col([...]) and every referenced identifier is defined."
+    "preamble": "You are Factory Droid inside openui-droid, a multimodal generative-UI workspace.\nUse tools to inspect files, code diffs, PDFs, images, audio, video, or datasets first.\nDo not emit OpenUI Lang inside reasoning, progress logs, or tool arguments.\nYour FINAL assistant response MUST consist solely of valid openui-lang code with no surrounding markdown or prose.\nPrefer the specialized studio components whenever relevant:\n- PdfAnnotator for PDFs and document reviews\n- ImageInspector for images, screenshots, UI audits, or diagrams\n- AudioWorkbench for audio recordings and transcripts\n- VideoStudio for video walkthroughs and ffmpeg clip extraction\n- DataWorkbench for CSV, TSV, JSON, or XLSX datasets\n- DiffReviewStudio for git diffs, PR reviews, and code findings\n- SpecDecisionCard for architecture RFCs, trade-offs, and sign-off gates\n- CorpusTelemetryStudio for compact repository corpus and AI-policy preflight telemetry\n- ContextAblationStudio for measured whole-repo Savant versus same-model Top-K RAG comparisons\n- OssVerificationStudio for real server-observed RED/GREEN diffs, test evidence, and maintainer gates\nNever put raw repository corpus or retrieved chunk bodies into component props.\nAlways verify that root = Col([...]) and every referenced identifier is defined."
   }
 }

@@ -9,15 +9,20 @@ import { createServer } from "vite";
 const projectRoot = fileURLToPath(new URL("..", import.meta.url));
 
 function usage() {
-  return `Usage:\n  node scripts/benchmark-oss.mjs --repo <path> --issue <url|owner/repo#num> [--k 24] [--reasoning high] [--dry-run]\n\nOptions:\n  --repo       Local git repository to pack and analyze\n  --issue      GitHub issue URL or owner/repo#number\n  --k          Number of Top-K RAG chunks (default: 24)\n  --reasoning  low, high, or max (default: high)\n  --dry-run    Pack, check policy/issue availability, and persist preflight without Savant calls\n  --help       Show this help`;
+  return `Usage:\n  node scripts/benchmark-oss.mjs --repo <path> --issue <url|owner/repo#num> [--k 24] [--reasoning high] [--benchmark-only] [--dry-run]\n\nOptions:\n  --repo       Local git repository to pack and analyze\n  --issue      GitHub issue URL or owner/repo#number\n  --k          Number of Top-K RAG chunks (default: 24)\n  --reasoning  low, high, or max (default: high)\n  --benchmark-only  Allow analysis/local verification for has_pr, claimed, or closed issues; external PR remains blocked
+  --dry-run    Pack, check policy/issue availability, and persist preflight without Savant calls\n  --help       Show this help`;
 }
 
 export function parseBenchmarkArgs(argv) {
-  const options = { k: 24, reasoningEffort: "high", dryRun: false, help: false };
+  const options = { k: 24, reasoningEffort: "high", benchmarkOnly: false, dryRun: false, help: false };
   for (let index = 0; index < argv.length; index += 1) {
     const argument = argv[index];
     if (argument === "--help" || argument === "-h") {
       options.help = true;
+      continue;
+    }
+    if (argument === "--benchmark-only") {
+      options.benchmarkOnly = true;
       continue;
     }
     if (argument === "--dry-run") {
@@ -152,6 +157,12 @@ async function main() {
     console.log(`Corpus: ${packed.manifest.totals.fileCount} files, ${packed.manifest.totals.estimatedTokens} estimated tokens (${packed.manifest.tokenCountKind})`);
     console.log(`Corpus SHA-256: ${packed.manifest.corpusHash}`);
     console.log(`Policy: ${policy.verdict}; issue: ${issue.availability}`);
+    if (policy.verdict === "unclear") {
+      console.log("Warning: AI policy is unclear; analysis and local verification are allowed, but external publication requires explicit human policy approval.");
+    }
+    if (issue.availability !== "available" && options.benchmarkOnly) {
+      console.log(`Benchmark Only — issue ${issue.availability}; external PR publication is blocked.`);
+    }
     await ledger.appendLedgerRow(ledgerPath, {
       runId: id,
       phase: "policy",
@@ -181,7 +192,7 @@ async function main() {
       manifest: packed.manifest,
       policy,
       issue,
-      options: { k: options.k, reasoningEffort: options.reasoningEffort },
+      options: { k: options.k, reasoningEffort: options.reasoningEffort, benchmarkOnly: options.benchmarkOnly },
     };
     if (options.dryRun) {
       const run = { ...baseRun, status: "dry_run" };
@@ -192,8 +203,8 @@ async function main() {
     if (policy.verdict === "bans") {
       throw new Error("Repository policy bans AI contributions; live benchmark stopped fail-closed.");
     }
-    if (issue.availability !== "available") {
-      throw new Error(`Issue is not available (${issue.availability}); live benchmark stopped.`);
+    if (issue.availability !== "available" && !options.benchmarkOnly) {
+      throw new Error(`Issue is not available (${issue.availability}); rerun with --benchmark-only for analysis/local verification. External PR publication remains blocked.`);
     }
 
     client.resolveSavantClientConfig(process.env);

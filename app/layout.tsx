@@ -12,9 +12,9 @@ const fontMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "openui-droid · Multimodal Generative-UI Workspace for Factory Droid",
+  title: "savant-oss — Whole-Repo OSS Contributor (SubQ Savant 1.4 + Factory Droid)",
   description:
-    "Burn The Chat Application Track entry: OpenUI Lang + shadcn/ui (--base ui-sdk) + @factory/droid-sdk multimodal studio workbench.",
+    "Whole-repository SubQ Savant 1.4 analysis, fair Top-K RAG ablation, and evidence-backed Factory Droid RED/GREEN OSS contribution verification.",
 };
 
 export default function RootLayout({

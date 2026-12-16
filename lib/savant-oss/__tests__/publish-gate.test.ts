@@ -47,6 +47,7 @@ function fixture(): PublishGateInput {
   const greenEvidence = testEvidence(0, CURRENT_HASH);
   return {
     policyVerdict: "allows_with_disclosure",
+    issueAvailability: "available",
     diff,
     redEvidence,
     greenEvidence,
@@ -102,6 +103,16 @@ describe("publish gate", () => {
     input.humanApprovedPublish = true;
     expectRefusal(input, "policy");
   });
+
+  it.each(["claimed", "has_pr", "closed"] as const)(
+    "refuses external publication when issue availability is %s even with human approval",
+    (issueAvailability) => {
+      const input = fixture();
+      input.issueAvailability = issueAvailability;
+      input.humanApprovedPublish = true;
+      expectRefusal(input, "issue_availability");
+    },
+  );
 
   it.each(["human_supervised_only", "unclear"] as const)(
     "refuses %s policy without explicit human approval",
