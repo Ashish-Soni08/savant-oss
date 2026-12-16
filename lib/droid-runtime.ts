@@ -17,9 +17,11 @@ import {
 } from "@factory/droid-sdk/node";
 import {
   cancelDroidInteractions,
+  requestDroidPhaseApproval,
   requestDroidQuestion,
   requestDroidSpecApproval,
 } from "./droid-interactions";
+import type { DroidExecutionPhase } from "./savant-oss/execution-types";
 import { getDefaultWorkspaceCwd } from "./workspace-path";
 import {
   extractMediaClip,
@@ -172,6 +174,18 @@ function mapAutonomy(level?: string): AutonomyLevel {
   return AutonomyLevel.Low;
 }
 
+export interface DroidApprovalPolicy {
+  phase: DroidExecutionPhase;
+  title?: string;
+  planContent?: string;
+}
+
+export interface DroidApprovalFeedback {
+  kind: "spec_approval" | "phase_approval";
+  phase?: DroidExecutionPhase;
+  feedback: string;
+}
+
 export interface LiveDroidTurnInput {
   threadId: string;
   prompt: string;
@@ -181,6 +195,8 @@ export interface LiveDroidTurnInput {
   attachment?: UploadedFileMetadata;
   uiSnapshotSummary?: string;
   signal?: AbortSignal;
+  approvalPolicy?: DroidApprovalPolicy;
+  onApprovalFeedback?: (feedback: DroidApprovalFeedback) => void;
   onToolCall?: (name: string) => void;
   onToolResult?: (name: string, isError: boolean) => void;
   onStatus?: (message: string) => void;
@@ -189,6 +205,7 @@ export interface LiveDroidTurnInput {
 export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
   openuiProgram: string;
   retried: boolean;
+  approvalFeedback?: DroidApprovalFeedback;
 }> {
   const existingSessionId = sessionRegistry.get(input.threadId);
   const resolvedCwd = input.cwd || getDefaultWorkspaceCwd();
@@ -230,6 +247,23 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
     };
   };
 
+  let approvalFeedback: DroidApprovalFeedback | undefined;
+
+  const outcomeForDecision = (
+    decision: { outcome: "approved" | "changes_requested" | "cancelled"; feedback?: string },
+    kind: DroidApprovalFeedback["kind"],
+    phase?: DroidExecutionPhase,
+  ): ToolConfirmationOutcome.ProceedOnce | ToolConfirmationOutcome.Cancel => {
+    if (decision.outcome === "changes_requested" && decision.feedback) {
+      approvalFeedback = { kind, phase, feedback: decision.feedback };
+      input.onApprovalFeedback?.(approvalFeedback);
+      input.onStatus?.(`Reviewer requested changes: ${decision.feedback}`);
+    }
+    return decision.outcome === "approved"
+      ? ToolConfirmationOutcome.ProceedOnce
+      : ToolConfirmationOutcome.Cancel;
+  };
+
   const permissionHandler: ClientPermissionHandler = async ({ toolUses }) => {
     const specExit = toolUses.find(
       (item) => item.details.type === ToolConfirmationType.ExitSpecMode,
@@ -244,9 +278,34 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
         },
         input.signal,
       );
-      return decision.outcome === "approved"
-        ? ToolConfirmationOutcome.ProceedOnce
-        : ToolConfirmationOutcome.Cancel;
+      return outcomeForDecision(decision, "spec_approval");
+    }
+    if (input.approvalPolicy) {
+      const { phase, title, planContent } = input.approvalPolicy;
+      input.onStatus?.(`Waiting for ${phase} approval…`);
+      const toolSummary = toolUses.map((item) => {
+        const details = item.details;
+        const target =
+          details.type === ToolConfirmationType.Execute
+            ? details.fullCommand
+            : "filePath" in details
+              ? details.filePath
+              : details.type;
+        return `- ${item.toolUse.name}: ${target}`;
+      });
+      const decision = await requestDroidPhaseApproval(
+        input.threadId,
+        {
+          phase,
+          title: title ?? `Approve Droid phase: ${phase}`,
+          planContent: [
+            planContent ?? "Review the exact tool actions before this phase continues.",
+            ...toolSummary,
+          ].join("\n"),
+        },
+        input.signal,
+      );
+      return outcomeForDecision(decision, "phase_approval", phase);
     }
     return ToolConfirmationOutcome.ProceedOnce;
   };
@@ -299,7 +358,7 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
         input.onToolResult?.(msg.toolUseId, Boolean(msg.isError));
       } else if (msg.type === DroidMessageType.Assistant) {
         accumulator.push(msg.text);
-      } else if (msg.type === DroidMessageType.Result && !msg.success) {
+      } else if (msg.type === DroidMessageType.Result && !msg.success && !approvalFeedback) {
         throw new Error(msg.error?.message ?? `Droid turn ended with ${msg.subtype}`);
       }
     }
@@ -307,10 +366,15 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
 
   try {
     input.onStatus?.("Running Factory Droid session...");
-    await runOnePass(fullPrompt);
+    try {
+      await runOnePass(fullPrompt);
+    } catch (error) {
+      if (!approvalFeedback) throw error;
+      input.onStatus?.("Droid paused so the reviewer’s requested changes can be applied.");
+    }
 
     let retried = false;
-    if (accumulator.needsCorrection() && !input.signal?.aborted) {
+    if (accumulator.needsCorrection() && !input.signal?.aborted && !approvalFeedback) {
       retried = true;
       const correction = accumulator.correctionPrompt();
       accumulator.resetForCorrection();
@@ -318,7 +382,11 @@ export async function runLiveDroidTurn(input: LiveDroidTurnInput): Promise<{
       await runOnePass(correction);
     }
 
-    return { openuiProgram: accumulator.finish(), retried };
+    return {
+      openuiProgram: accumulator.finish(),
+      retried,
+      ...(approvalFeedback ? { approvalFeedback } : {}),
+    };
   } finally {
     cancelDroidInteractions(input.threadId);
     await session.close();
