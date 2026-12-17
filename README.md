@@ -1,5 +1,8 @@
 # savant-oss
 
+[![CI](https://github.com/Ashish-Soni08/savant-oss/actions/workflows/ci.yml/badge.svg)](https://github.com/Ashish-Soni08/savant-oss/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://github.com/Ashish-Soni08/savant-oss/blob/main/LICENSE)
+
 **Whole-repo OSS contribution, with a measured context ablation and real RED → GREEN proof.**
 
 `savant-oss` combines **SubQ Savant 1.4** and **Factory Droid SDK** in a maintainer-first contribution workflow:
@@ -11,6 +14,33 @@
 5. Hand only the compact trusted finding to Factory Droid in a disposable git worktree.
 6. Approve a test-only RED change, observe a real nonzero test exit, approve the minimal fix, and observe GREEN.
 7. Bind correctness and security reviews to the exact diff hash, evaluate hard maintainer gates, and export a local PR bundle. Opening an external draft PR is optional and confirmation-gated.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  Inputs["Local OSS Repo + Live GitHub Issue"] --> Packer["Deterministic Canonical Packer<br/>1.6M–1.9M estimated tokens"]
+  Packer --> Ablation{"Controlled Context Ablation"}
+  Ablation --> ArmA["Arm A: SubQ Savant 1.4<br/>1-Pass Whole Repo · 100% · 0 RAG"]
+  Ablation --> ArmB["Arm B: Same-Model Top-K RAG<br/>K chunks · ~1% corpus"]
+  ArmA --> Blindspots["Objective 0-Chunk Retrieval Blindspot Diff"]
+  ArmB --> Blindspots
+  Blindspots --> Packet["Compact Finding Packet"]
+  Packet --> Droid["Factory Droid SDK Disposable Worktree<br/>Human-Gated RED → GREEN"]
+  Droid --> Gate["Fail-Closed Maintainer PR Gate<br/>+ Append-Only Ledger"]
+```
+
+## How SubQ Savant 1.4 Is Used
+
+Savant performs the project's core long-context work: repository-scale root-cause analysis, cross-file invariant tracing, sibling-implementation discovery, and minimal-fix planning. It is not used merely to summarize an issue or polish model output.
+
+- **Exactly one whole-repo request.** The deterministic packer orders all eligible tracked source, tests, and documentation into a canonical, SHA-256-hashed corpus. The server places that complete corpus and the live GitHub issue into one `POST /chat/completions` request. There is no chunking or retrieval in Arm A and no hidden retry.
+- **Pinned model and explicit request contract.** Direct SubQ calls use the versioned `subq-savant-1.4` model ID, whose rate-limit pool is separate from `subq-savant-latest`. The request deliberately omits `temperature` (Savant fixes it at `1`), sets `reasoning_effort` to `low`, `high` (default), or `max`, reserves `max_tokens: 24000` for reasoning plus the answer, and sends a stable `prompt_cache_key` derived from the corpus hash.
+- **Strict, inspectable output.** A strict JSON Schema `response_format` constrains every finding, citation, regression-test plan, and proposed fix; parsed content is validated again with Zod on the server.
+- **Live reasoning and exact usage.** Streaming consumes `delta.reasoning` separately from `delta.content`, requests final usage with `stream_options.include_usage`, and records provider-reported `usage.prompt_tokens`, `prompt_tokens_details.cached_tokens`, and `completion_tokens_details.reasoning_tokens`. These exact post-call values remain distinct from preflight token estimates.
+- **A controlled retrieval ablation, not a model comparison.** Arm B sends only deterministic Top-K chunks to the same model with the same issue, reasoning effort, and output schema. Comparing cited files against retrieved chunk metadata exposes files for which RAG retrieved **0 chunks**.
+
+Real OSS bugs often cross implementation, tests, sibling code paths, and contributor policy documents. A query-like Top-K retriever can rank the issue's most obvious file highly while never selecting the sibling implementation or invariant that makes a patch correct. Whole-repo Savant can reason over those relationships together; the 0-chunk diff makes the retrieval omission objective instead of relying on a qualitative model judging its own answer.
 
 The default **ContextMax OSS** workspace contains three custom OpenUI Lang studios:
 
@@ -43,6 +73,12 @@ npm run dev -- /absolute/path/to/target-repository
 
 Open [http://localhost:3000](http://localhost:3000). **ContextMax OSS** is the default view.
 
+**Windows with 8 GB RAM:** use the production server instead of `npm run dev` to reduce memory pressure:
+
+```bash
+npm run build && npm run start -- <repo>
+```
+
 Configure `.env.local` for live runs:
 
 ```dotenv
@@ -66,6 +102,15 @@ GITHUB_TOKEN=
 7. Export the local maintainer bundle. **Open Draft PR** remains disabled unless every hard gate passes and requires a final external-publish confirmation.
 
 Quick preset chips target `nodejs/undici#6372`, `nodejs/undici#6275`, `graphql/graphql-js#5152`, and `pytest-dev/pytest#15595`. Each preset still requires a local clone and performs live GitHub preflight; no benchmark result is bundled or staged.
+
+### Verified preflight corpus sizes
+
+These are local packing measurements, **not live SubQ benchmark results**. Every token value uses the deterministic `estimated_chars_div_4` estimator; exact provider usage appears only after a real API response.
+
+| Repository | Pinned commit | Eligible files | Estimated tokens |
+| --- | --- | ---: | ---: |
+| `nodejs/undici` | `68fb086` | 868 | 1,921,624 |
+| `graphql/graphql-js` | `a2c082f` | 635 | 1,698,376 |
 
 For an issue with an existing PR, a claim, or a closed state, enable **Benchmark Only** to run analysis and local disposable-worktree verification. The UI then shows **Benchmark Only — Existing PR Detected (External PR Blocked)** where applicable. An unclear AI policy produces a visible warning but does not block analysis or local proof. External publication remains fail-closed for every non-available issue and for banned AI policies.
 
@@ -111,6 +156,13 @@ npm run start -- /absolute/path/to/target-repository
 ```
 
 The Vitest suite includes deterministic packer, policy, issue, Savant SSE, RAG, ablation, worktree, publish-gate, persistence, and execution-engine coverage. The execution-engine test uses a mocked Droid turn but a **real temporary git repository and worktree**, observes the actual RED and GREEN Node test exits, evaluates the exact-diff gate, and exports the local bundle. Existing OpenUI output and interaction tests remain in the suite.
+
+## Credits & Inspiration
+
+- [openui-droid](https://github.com/Ashish-Soni08/openui-droid): MIT-compatible OpenUI/Droid application harness seed, including the studio foundation and launcher adapted for this project.
+- [nemoclaw-pr-agent](https://github.com/Ashish-Soni08/nemoclaw-pr-agent): MIT-licensed maintainer-first OSS guardrail architecture that inspired the human-supervised, fail-closed contribution workflow.
+
+Third-party and open-source dependencies remain subject to their respective licenses.
 
 ## Maintainer disclosure
 
