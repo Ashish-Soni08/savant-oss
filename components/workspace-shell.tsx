@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { useTheme } from "next-themes";
 import { Renderer } from "@openuidev/react-lang";
 import { ThemeProvider as OpenUIThemeProvider } from "@openuidev/intelligent-ui-library";
@@ -1099,10 +1100,13 @@ export function WorkspaceShell() {
           <span className="text-sm font-semibold tracking-[-0.02em]">savant-oss</span>
           <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">SubQ Savant 1.4 + Factory Droid</span>
         </div>
-        <nav aria-label="Workspace mode" className="flex rounded-lg border border-border bg-muted/30 p-0.5">
-          <button type="button" aria-pressed={mode === "contextmax"} onClick={() => setMode("contextmax")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "contextmax" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>ContextMax OSS</button>
-          <button type="button" aria-pressed={mode === "droid"} onClick={() => setMode("droid")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "droid" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Droid Studios</button>
-        </nav>
+        <div className="flex items-center gap-3">
+          <Link href="/showcase" className="text-xs font-medium text-muted-foreground transition-colors hover:text-foreground">Live Showcase</Link>
+          <nav aria-label="Workspace mode" className="flex rounded-lg border border-border bg-muted/30 p-0.5">
+            <button type="button" aria-pressed={mode === "contextmax"} onClick={() => setMode("contextmax")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "contextmax" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>ContextMax OSS</button>
+            <button type="button" aria-pressed={mode === "droid"} onClick={() => setMode("droid")} className={`rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${mode === "droid" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground"}`}>Droid Studios</button>
+          </nav>
+        </div>
       </header>
       <div className="min-h-0 flex-1">{mode === "contextmax" ? <ContextMaxWorkspace /> : <DroidStudiosWorkspace />}</div>
     </div>
