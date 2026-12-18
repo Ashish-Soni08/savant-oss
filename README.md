@@ -15,6 +15,32 @@
 6. Approve a test-only RED change, observe a real nonzero test exit, approve the minimal fix, and observe GREEN.
 7. Bind correctness and security reviews to the exact diff hash, evaluate hard maintainer gates, and export a local PR bundle. Opening an external draft PR is optional and confirmation-gated.
 
+## Measured Live Ablation Results (SubQ Savant 1.4)
+
+Captured on 2026-12-18 from real persisted runs on `droid-environment`. Both arms used `subq-savant-1.4`, `reasoning_effort=high`, the same strict JSON schema, streaming, and one provider request per arm. RAG used deterministic lexical Top-24 retrieval with 1,400-character chunks and 200-character overlap. Values below are exact post-call provider usage, not preflight estimates. Full sanitized telemetry and ground-truth PR file comparisons are in [`benchmarks/2026-12-18-live-ablation.json`](benchmarks/2026-12-18-live-ablation.json).
+
+| Live issue | Whole-Repo prompt tokens | Top-K RAG prompt tokens | RAG corpus | Independent result |
+| --- | ---: | ---: | ---: | --- |
+| `graphql/graphql-js#5152` | **1,605,853** | 9,734 | 0.4829% | Whole-Repo identified `src/utilities/valueToLiteral.ts`. RAG retrieved **0 chunks for all 3 changed files in upstream PR #5153** and identified none. |
+| `graphql/graphql-js#5156` | **1,606,672** | 11,191 | 0.4889% | **1,605,248 / 1,606,672 cached prompt tokens (99.91%)** on the same corpus. Both arms identified `findSchemaChanges.ts`; this is an honest RAG tie on the implementation. |
+| `nodejs/undici#6372` | **2,015,916** | 10,919 | 0.4342% | Whole-Repo returned a detailed causal chain and fix/test plan. RAG named the implementation but returned `"..."` root-cause fields and empty fix/test plans. |
+
+The cached graphql-js request is provider-confirmable cache accounting, not a claimed speedup: its single-sample TTFT and total latency were higher than the uncached request. Whole-Repo had zero hallucinated citations in all three runs.
+
+### Real Droid RED → GREEN proof on `graphql/graphql-js#5152`
+
+Run ID: `2026-12-18T18-56-15-047Z-9dd55b46`. Factory Droid SDK modified only a clean disposable worktree, and the server observed every command and content-bound diff.
+
+1. **RED, exit 1:** Droid added one focused regression test to `src/utilities/__tests__/valueToLiteral-test.ts`. `npm run node:test -- src/utilities/__tests__/valueToLiteral-test.ts` produced **22 passing, 1 failing**, with `AssertionError: expected [Function] to throw an error` for the invalid `content-type` object key.
+2. **GREEN, exit 0:** Droid resumed with the observed RED output and added `assertName(fieldName)` in `src/utilities/valueToLiteral.ts`. `npm run node:test -- src/utilities/__tests__/valueToLiteral-test.ts src/utilities/__tests__/printSchema-test.ts` passed **62/62 tests**.
+3. **Exact-diff review and export:** the final diff is **2 files, 8 additions, 1 deletion (9 changed lines)**, with `diffHash` `21ccc8a0f2f54f1b31d139087b5446ebeca1aca85406a6df58ad0ce93d1f4057`. Correctness and security reviews passed against that exact hash. Diff size, forbidden paths, verification, self-review, title, disclosure, required sections, verification metadata, body safety, attribution, and legal-certification checks passed. External publication remained blocked by the unchecked human policy approval and `has_pr`; the local maintainer bundle exported successfully. No upstream PR was opened.
+
+![Measured live whole-repo versus Top-K RAG ablation on graphql-js 5152](docs/media/ablation-graphql-5152.png)
+
+![Real Droid RED to GREEN verification and maintainer gate](docs/media/red-green-verification.png)
+
+**Limitations:** one run per arm per issue; this is the repository's fixed lexical Top-24 baseline, not every RAG architecture. Upstream PR file comparison does not establish patch equivalence. RAG tied on the implementation for `#5156`, and these measurements do not claim a Whole-Repo latency or cost advantage.
+
 ## Architecture
 
 ```mermaid
