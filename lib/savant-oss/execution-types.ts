@@ -1,3 +1,6 @@
+import type { BeforeAfterEvidence } from "./before-after";
+import type { DeslopReport } from "./deslop-gate";
+
 export type DroidExecutionPhase =
   | "red_test_write"
   | "minimal_fix_apply"
@@ -74,6 +77,7 @@ export type PublishGateCheckId =
   | "policy"
   | "issue_availability"
   | "diff_size"
+  | "deslop_clean"
   | "forbidden_paths"
   | "verification"
   | "self_review"
@@ -131,6 +135,8 @@ export interface ExecutionRecord {
   redEvidence?: TestRunEvidence;
   greenEvidence?: TestRunEvidence;
   diff?: GitDiffEvidence;
+  deslopReport?: DeslopReport;
+  beforeAfter?: BeforeAfterEvidence;
   selfReviews: SelfReviewGateRecord[];
   gateResult?: PublishGateResult;
   prTitle?: string;
@@ -147,5 +153,6 @@ export interface ExecutionApprovalPolicy {
   exportBundle?: boolean;
   externalPublish?: boolean;
   directCommand?: boolean;
+  beforeAfter?: boolean;
   humanApprovedPolicy?: boolean;
 }

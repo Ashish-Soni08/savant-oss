@@ -2,6 +2,8 @@ import { execFile } from "node:child_process";
 import { mkdir, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { promisify } from "node:util";
+import type { BeforeAfterEvidence } from "./before-after";
+import type { DeslopReport } from "./deslop-gate";
 import type {
   GitDiffEvidence,
   PublishGateCheck,
@@ -44,6 +46,8 @@ export interface PublishGateInput {
   redEvidence?: TestRunEvidence;
   greenEvidence?: TestRunEvidence;
   selfReviews?: SelfReviewGateRecord[];
+  deslopReport?: DeslopReport;
+  beforeAfter?: BeforeAfterEvidence;
   title: string;
   body: string;
   runId: string;
@@ -63,6 +67,7 @@ export interface MaintainerPrBodyInput {
   diff: GitDiffEvidence;
   redEvidence: TestRunEvidence;
   greenEvidence: TestRunEvidence;
+  beforeAfter?: BeforeAfterEvidence;
   attribution?: PublishAttribution;
 }
 
@@ -126,19 +131,20 @@ export function formatMaintainerPrBody(input: MaintainerPrBodyInput): string {
   const attribution = input.attribution
     ? `\n\n${input.attribution.kind}: ${input.attribution.value}`
     : "";
+  const verification = [
+    `- Corpus hash: \`${input.corpusHash}\``,
+    `- Savant prompt tokens: ${input.savantPromptTokens}`,
+    `- Diff hash: \`${input.diff.diffHash}\``,
+    redVerificationLine(input.redEvidence),
+    greenVerificationLine(input.greenEvidence),
+  ];
+  if (input.beforeAfter) verification.push("", input.beforeAfter.markdownBlock);
   return [
     buildAiDisclosureHeader(input.runId),
     `## Why\n${input.why}`,
     `## Scope\n${formatScope(input.scope)}`,
     `## Blast Radius\n${input.blastRadius}`,
-    [
-      "## Verification",
-      `- Corpus hash: \`${input.corpusHash}\``,
-      `- Savant prompt tokens: ${input.savantPromptTokens}`,
-      `- Diff hash: \`${input.diff.diffHash}\``,
-      redVerificationLine(input.redEvidence),
-      greenVerificationLine(input.greenEvidence),
-    ].join("\n"),
+    ["## Verification", ...verification].join("\n"),
   ].join("\n\n") + attribution + `\n\n${buildAiDisclosureFooter(input.runId)}\n`;
 }
 
@@ -228,6 +234,24 @@ export function evaluatePublishGate(input: PublishGateInput): PublishGateResult 
     diffSizeAllowed,
     `Diff is ${input.diff?.totalChangedLines ?? "unknown"} lines across ${changedFiles.length} files; limits are ${maxChangedLines} lines and ${maxChangedFiles} files.`,
   );
+
+  if (input.deslopReport) {
+    const errors = input.deslopReport.findings.filter((item) => item.severity === "error");
+    const deslopClean = input.deslopReport.passed;
+    check(
+      checks,
+      "deslop_clean",
+      deslopClean,
+      deslopClean
+        ? `Deslop gate passed with ${input.deslopReport.warningCount} warning(s); added comment/code ratio ${input.deslopReport.commentRatio.toFixed(2)}.`
+        : `Deslop gate found ${input.deslopReport.errorCount} error(s): ${errors
+            .map(
+              (item) =>
+                `${item.filePath}:${item.line} ${item.rule}: ${item.message}`,
+            )
+            .join(" | ")}`,
+    );
+  }
 
   const forbiddenFiles = changedFiles.filter((filePath) => {
     const normalized = normalizePath(filePath);

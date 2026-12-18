@@ -92,6 +92,7 @@ function reformatBody(input: PublishGateInput): void {
     diff: input.diff,
     redEvidence: input.redEvidence!,
     greenEvidence: input.greenEvidence!,
+    beforeAfter: input.beforeAfter,
     attribution: input.attribution,
   });
 }
@@ -209,6 +210,25 @@ describe("publish gate", () => {
     const signed = fixture();
     signed.body = signed.body.replace("## Why", "Signed-off-by: Automation <bot@example.invalid>\n\n## Why");
     expectRefusal(signed, "legal_certification");
+  });
+
+  it("embeds plain-Markdown before-after evidence in Verification", () => {
+    const input = fixture();
+    input.beforeAfter = {
+      command: "node repro.cjs",
+      baseRef: "main",
+      before: { exitCode: 1, durationMs: 10, stdout: "before", stderr: "failed" },
+      after: { exitCode: 0, durationMs: 11, stdout: "after", stderr: "" },
+      outputChanged: true,
+      exitStatusChanged: true,
+      markdownBlock: "### Before vs. After\n\n```text\nbefore &lt;b&gt;raw&lt;/b&gt;\n```",
+    };
+    reformatBody(input);
+    const result = evaluatePublishGate(input);
+    expect(result.allowed).toBe(true);
+    expect(input.body).toContain("## Verification\n");
+    expect(input.body).toContain(input.beforeAfter.markdownBlock);
+    expect(result.checks.find((check) => check.id === "body_safety")?.passed).toBe(true);
   });
 
   it("passes a fully evidenced change and exports a local maintainer PR bundle", async () => {

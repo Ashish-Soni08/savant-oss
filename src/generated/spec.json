@@ -246,7 +246,7 @@
       "description": "Side-by-side whole-repo Savant and same-model Top-K RAG comparison with exact usage, citations, chunks, and retrieval blindspots."
     },
     "OssVerificationStudio": {
-      "signature": "OssVerificationStudio(runId?: string, execution?: {runId: string, status: \"idle\" | \"red_test_running\" | \"red_verified\" | \"red_failed\" | \"minimal_fix_running\" | \"green_verified\" | \"green_failed\" | \"gate_passed\" | \"gate_blocked\" | \"exported\" | \"published\", createdAt: string, updatedAt: string, worktreeDir: string, headSha?: string, testCommand: string | string[], benchmarkOnly?: boolean, redEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, greenEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, diff?: {status: string, diff: string, changedFiles: string[], untrackedFiles: string[], addedLines: number, removedLines: number, totalChangedLines: number, diffHash: string}, selfReviews: {reviewer: \"correctness\" | \"security\", verdict: \"pass\" | \"fail\", diffHash: string, findings?: string[], reviewedAt?: string}[], gateResult?: {allowed: boolean, passed: boolean, currentDiffHash: string, checks: {id: \"policy\" | \"issue_availability\" | \"diff_size\" | \"forbidden_paths\" | \"verification\" | \"self_review\" | \"title\" | \"disclosure\" | \"required_sections\" | \"verification_metadata\" | \"body_safety\" | \"attribution\" | \"legal_certification\", passed: boolean, message: string}[], refusals: string[]}, prTitle?: string, prBody?: string, bundle?: {outputDir: string, prBodyPath: string, patchPath: string, gateReportPath: string}, publishUrl?: string, lastError?: string}, ledgerRows?: {timestamp?: string, runId: string, phase: string, subject: string, decision: string, why: string, evidence: string, result: string, details?: Record<string, any>}[], busy?: boolean)",
+      "signature": "OssVerificationStudio(runId?: string, execution?: {runId: string, status: \"idle\" | \"red_test_running\" | \"red_verified\" | \"red_failed\" | \"minimal_fix_running\" | \"green_verified\" | \"green_failed\" | \"gate_passed\" | \"gate_blocked\" | \"exported\" | \"published\", createdAt: string, updatedAt: string, worktreeDir: string, headSha?: string, testCommand: string | string[], benchmarkOnly?: boolean, redEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, greenEvidence?: {command: string, cwd: string, exitCode?: number, durationMs: number, stdout: string, stderr: string, timedOut: boolean, diffHash: string, observedAt?: string}, diff?: {status: string, diff: string, changedFiles: string[], untrackedFiles: string[], addedLines: number, removedLines: number, totalChangedLines: number, diffHash: string}, deslopReport?: {passed: boolean, errorCount: number, warningCount: number, findings: {rule: \"type_escape\" | \"debug_leftover\" | \"placeholder_marker\" | \"empty_catch\" | \"comment_bloat\", severity: \"error\" | \"warning\", filePath: string, line: number, message: string, excerpt: string}[], addedCodeLines: number, addedCommentLines: number, commentRatio: number}, beforeAfter?: {command: string, baseRef: string, before: {exitCode?: number, durationMs: number, stdout: string, stderr: string}, after: {exitCode?: number, durationMs: number, stdout: string, stderr: string}, outputChanged: boolean, exitStatusChanged: boolean, markdownBlock: string}, selfReviews: {reviewer: \"correctness\" | \"security\", verdict: \"pass\" | \"fail\", diffHash: string, findings?: string[], reviewedAt?: string}[], gateResult?: {allowed: boolean, passed: boolean, currentDiffHash: string, checks: {id: \"policy\" | \"issue_availability\" | \"diff_size\" | \"deslop_clean\" | \"forbidden_paths\" | \"verification\" | \"self_review\" | \"title\" | \"disclosure\" | \"required_sections\" | \"verification_metadata\" | \"body_safety\" | \"attribution\" | \"legal_certification\", passed: boolean, message: string}[], refusals: string[]}, prTitle?: string, prBody?: string, bundle?: {outputDir: string, prBodyPath: string, patchPath: string, gateReportPath: string}, publishUrl?: string, lastError?: string}, deslopReport?: {passed: boolean, errorCount: number, warningCount: number, findings: {rule: \"type_escape\" | \"debug_leftover\" | \"placeholder_marker\" | \"empty_catch\" | \"comment_bloat\", severity: \"error\" | \"warning\", filePath: string, line: number, message: string, excerpt: string}[], addedCodeLines: number, addedCommentLines: number, commentRatio: number}, beforeAfter?: {command: string, baseRef: string, before: {exitCode?: number, durationMs: number, stdout: string, stderr: string}, after: {exitCode?: number, durationMs: number, stdout: string, stderr: string}, outputChanged: boolean, exitStatusChanged: boolean, markdownBlock: string}, ledgerRows?: {timestamp?: string, runId: string, phase: string, subject: string, decision: string, why: string, evidence: string, result: string, details?: Record<string, any>}[], busy?: boolean)",
       "description": "Server-observed RED/GREEN execution, real test output and git diff, exact-hash reviews, hard PR gates, local bundle export, and decision ledger."
     }
   },
@@ -4733,6 +4733,177 @@
                 ],
                 "additionalProperties": false
               },
+              "deslopReport": {
+                "type": "object",
+                "properties": {
+                  "passed": {
+                    "type": "boolean"
+                  },
+                  "errorCount": {
+                    "type": "number"
+                  },
+                  "warningCount": {
+                    "type": "number"
+                  },
+                  "findings": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "rule": {
+                          "type": "string",
+                          "enum": [
+                            "type_escape",
+                            "debug_leftover",
+                            "placeholder_marker",
+                            "empty_catch",
+                            "comment_bloat"
+                          ]
+                        },
+                        "severity": {
+                          "type": "string",
+                          "enum": [
+                            "error",
+                            "warning"
+                          ]
+                        },
+                        "filePath": {
+                          "type": "string"
+                        },
+                        "line": {
+                          "type": "number"
+                        },
+                        "message": {
+                          "type": "string"
+                        },
+                        "excerpt": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "rule",
+                        "severity",
+                        "filePath",
+                        "line",
+                        "message",
+                        "excerpt"
+                      ],
+                      "additionalProperties": false
+                    }
+                  },
+                  "addedCodeLines": {
+                    "type": "number"
+                  },
+                  "addedCommentLines": {
+                    "type": "number"
+                  },
+                  "commentRatio": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "passed",
+                  "errorCount",
+                  "warningCount",
+                  "findings",
+                  "addedCodeLines",
+                  "addedCommentLines",
+                  "commentRatio"
+                ],
+                "additionalProperties": false
+              },
+              "beforeAfter": {
+                "type": "object",
+                "properties": {
+                  "command": {
+                    "type": "string"
+                  },
+                  "baseRef": {
+                    "type": "string"
+                  },
+                  "before": {
+                    "type": "object",
+                    "properties": {
+                      "exitCode": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "durationMs": {
+                        "type": "number"
+                      },
+                      "stdout": {
+                        "type": "string"
+                      },
+                      "stderr": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "exitCode",
+                      "durationMs",
+                      "stdout",
+                      "stderr"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "after": {
+                    "type": "object",
+                    "properties": {
+                      "exitCode": {
+                        "anyOf": [
+                          {
+                            "type": "number"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "durationMs": {
+                        "type": "number"
+                      },
+                      "stdout": {
+                        "type": "string"
+                      },
+                      "stderr": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "exitCode",
+                      "durationMs",
+                      "stdout",
+                      "stderr"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "outputChanged": {
+                    "type": "boolean"
+                  },
+                  "exitStatusChanged": {
+                    "type": "boolean"
+                  },
+                  "markdownBlock": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "command",
+                  "baseRef",
+                  "before",
+                  "after",
+                  "outputChanged",
+                  "exitStatusChanged",
+                  "markdownBlock"
+                ],
+                "additionalProperties": false
+              },
               "selfReviews": {
                 "type": "array",
                 "items": {
@@ -4796,6 +4967,7 @@
                             "policy",
                             "issue_availability",
                             "diff_size",
+                            "deslop_clean",
                             "forbidden_paths",
                             "verification",
                             "self_review",
@@ -4884,6 +5056,177 @@
               "worktreeDir",
               "testCommand",
               "selfReviews"
+            ],
+            "additionalProperties": false
+          },
+          "deslopReport": {
+            "type": "object",
+            "properties": {
+              "passed": {
+                "type": "boolean"
+              },
+              "errorCount": {
+                "type": "number"
+              },
+              "warningCount": {
+                "type": "number"
+              },
+              "findings": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "rule": {
+                      "type": "string",
+                      "enum": [
+                        "type_escape",
+                        "debug_leftover",
+                        "placeholder_marker",
+                        "empty_catch",
+                        "comment_bloat"
+                      ]
+                    },
+                    "severity": {
+                      "type": "string",
+                      "enum": [
+                        "error",
+                        "warning"
+                      ]
+                    },
+                    "filePath": {
+                      "type": "string"
+                    },
+                    "line": {
+                      "type": "number"
+                    },
+                    "message": {
+                      "type": "string"
+                    },
+                    "excerpt": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "rule",
+                    "severity",
+                    "filePath",
+                    "line",
+                    "message",
+                    "excerpt"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "addedCodeLines": {
+                "type": "number"
+              },
+              "addedCommentLines": {
+                "type": "number"
+              },
+              "commentRatio": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "passed",
+              "errorCount",
+              "warningCount",
+              "findings",
+              "addedCodeLines",
+              "addedCommentLines",
+              "commentRatio"
+            ],
+            "additionalProperties": false
+          },
+          "beforeAfter": {
+            "type": "object",
+            "properties": {
+              "command": {
+                "type": "string"
+              },
+              "baseRef": {
+                "type": "string"
+              },
+              "before": {
+                "type": "object",
+                "properties": {
+                  "exitCode": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "durationMs": {
+                    "type": "number"
+                  },
+                  "stdout": {
+                    "type": "string"
+                  },
+                  "stderr": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exitCode",
+                  "durationMs",
+                  "stdout",
+                  "stderr"
+                ],
+                "additionalProperties": false
+              },
+              "after": {
+                "type": "object",
+                "properties": {
+                  "exitCode": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "durationMs": {
+                    "type": "number"
+                  },
+                  "stdout": {
+                    "type": "string"
+                  },
+                  "stderr": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "exitCode",
+                  "durationMs",
+                  "stdout",
+                  "stderr"
+                ],
+                "additionalProperties": false
+              },
+              "outputChanged": {
+                "type": "boolean"
+              },
+              "exitStatusChanged": {
+                "type": "boolean"
+              },
+              "markdownBlock": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "command",
+              "baseRef",
+              "before",
+              "after",
+              "outputChanged",
+              "exitStatusChanged",
+              "markdownBlock"
             ],
             "additionalProperties": false
           },

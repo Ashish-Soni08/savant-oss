@@ -5,12 +5,14 @@ import { Check, ChevronDown, Download, ExternalLink, FileDiff, FlaskConical, Git
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import type { BeforeAfterEvidence } from "@/lib/savant-oss/before-after";
+import type { DeslopReport } from "@/lib/savant-oss/deslop-gate";
 import type { ExecutionRecord, SelfReviewVerdict } from "@/lib/savant-oss/execution-types";
 import type { LedgerRow } from "@/lib/savant-oss/types";
 import { cn } from "@/lib/utils";
 import { formatMs, StatusPill, StudioHeader } from "./studio-primitives";
 
-export type ExecutionStudioAction = "direct_command" | "red_test" | "minimal_fix" | "self_review_and_gate" | "export_bundle" | "publish_draft_pr";
+export type ExecutionStudioAction = "direct_command" | "before_after" | "red_test" | "minimal_fix" | "self_review_and_gate" | "export_bundle" | "publish_draft_pr";
 export interface ExecutionStudioActionOptions {
   testCommand?: string;
   expect?: "red" | "green" | "observe";
@@ -22,6 +24,8 @@ export interface ExecutionStudioActionOptions {
 export interface OssVerificationStudioProps {
   runId?: string;
   execution?: ExecutionRecord;
+  deslopReport?: DeslopReport;
+  beforeAfter?: BeforeAfterEvidence;
   ledgerRows?: LedgerRow[];
   busy?: boolean;
   onAction?: (action: ExecutionStudioAction, options: ExecutionStudioActionOptions) => void;
@@ -44,7 +48,7 @@ function PhaseBadge({ label, state }: { label: string; state: "pending" | "activ
   return <StatusPill tone={state === "pass" ? "success" : state === "fail" ? "danger" : state === "active" ? "info" : "neutral"}>{state === "pass" && <Check className="size-3" />}{state === "fail" && <X className="size-3" />}{label}</StatusPill>;
 }
 
-export function OssVerificationStudio({ runId, execution, ledgerRows = [], busy = false, onAction }: OssVerificationStudioProps) {
+export function OssVerificationStudio({ runId, execution, deslopReport: deslopReportProp, beforeAfter: beforeAfterProp, ledgerRows = [], busy = false, onAction }: OssVerificationStudioProps) {
   const [testCommand, setTestCommand] = React.useState(() => execution?.testCommand ? Array.isArray(execution.testCommand) ? execution.testCommand.join(" ") : execution.testCommand : "npm test");
   const [expect, setExpect] = React.useState<"red" | "green" | "observe">("red");
   const [terminal, setTerminal] = React.useState<"red" | "green">("red");
@@ -60,6 +64,8 @@ export function OssVerificationStudio({ runId, execution, ledgerRows = [], busy 
   const greenVerified = Boolean(execution?.greenEvidence && execution.greenEvidence.exitCode === 0 && !execution.greenEvidence.timedOut);
   const evidence = terminal === "green" ? execution?.greenEvidence : execution?.redEvidence;
   const currentDiffHash = execution?.diff?.diffHash;
+  const deslopReport = deslopReportProp ?? execution?.deslopReport;
+  const beforeAfter = beforeAfterProp ?? execution?.beforeAfter;
   const canReview = Boolean(currentDiffHash && greenVerified && correctness && security && execution?.greenEvidence?.diffHash === currentDiffHash);
   const action = (name: ExecutionStudioAction, options: ExecutionStudioActionOptions = {}) => onAction?.(name, { testCommand, ...options });
 
@@ -86,6 +92,7 @@ export function OssVerificationStudio({ runId, execution, ledgerRows = [], busy 
             <label className="flex min-w-0 flex-1 items-center gap-2"><TerminalSquare className="size-4 shrink-0 text-muted-foreground" /><Input aria-label="Targeted test command" value={testCommand} onChange={(event) => setTestCommand(event.target.value)} className="font-mono text-xs" placeholder="npm test -- path/to/regression.test" /></label>
             <select aria-label="Direct command expectation" value={expect} onChange={(event) => setExpect(event.target.value as typeof expect)} className="h-8 rounded-lg border border-border bg-background px-2 font-mono text-xs"><option value="red">Expect RED</option><option value="green">Expect GREEN</option><option value="observe">Observe exit</option></select>
             <Button size="sm" variant="outline" disabled={!onAction || !runId || busy || !testCommand.trim()} onClick={() => action("direct_command", { expect })}><Play className="size-3.5" />Run direct command</Button>
+            <Button size="sm" variant="outline" disabled={!onAction || !runId || busy || !testCommand.trim()} onClick={() => action("before_after")}><FileDiff className="size-3.5" />Capture before vs. after</Button>
           </div>
           <div className="mt-3 flex flex-wrap gap-2">
             <Button size="sm" variant="outline" disabled={!onAction || !runId || busy || !testCommand.trim()} onClick={() => action("red_test")}><FlaskConical className="size-3.5" />1. Approve & write RED test</Button>
@@ -115,6 +122,22 @@ export function OssVerificationStudio({ runId, execution, ledgerRows = [], busy 
             {execution?.diff?.diff ? <DiffViewer diff={execution.diff.diff} mode={diffMode} /> : <div className="flex h-72 items-center justify-center p-6 text-center text-xs text-muted-foreground">The full content-bound git diff appears after Droid modifies the worktree.</div>}
           </section>
         </div>
+
+        {deslopReport && <section className="overflow-hidden rounded-lg border border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-4 py-3">
+            <div><h3 className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="size-4" />Deterministic Deslop Gate</h3><p className="mt-1 text-[10px] text-muted-foreground">{deslopReport.addedCodeLines} added code lines · {deslopReport.addedCommentLines} comments · ratio {deslopReport.commentRatio.toFixed(2)}</p></div>
+            <StatusPill tone={deslopReport.passed ? "success" : "danger"}>{deslopReport.passed ? "PASS" : "FAIL"} · {deslopReport.errorCount} errors · {deslopReport.warningCount} warnings</StatusPill>
+          </div>
+          {deslopReport.findings.length > 0 ? <div className="max-h-72 overflow-auto">{deslopReport.findings.map((item, index) => <div key={`${item.filePath}-${item.line}-${item.rule}-${index}`} className="flex gap-3 border-b border-border px-4 py-2.5 text-[11px] last:border-0"><StatusPill tone={item.severity === "error" ? "danger" : "warning"}>{item.severity}</StatusPill><div className="min-w-0"><code className="font-mono text-[10px] font-semibold">{item.filePath}:{item.line} · {item.rule}</code><p className="mt-0.5 text-muted-foreground">{item.message}</p>{item.excerpt && <pre className="mt-1 overflow-auto whitespace-pre-wrap font-mono text-[10px] text-muted-foreground">{item.excerpt}</pre>}</div></div>)}</div> : <p className="p-4 text-xs text-muted-foreground">No slop patterns found on added diff lines.</p>}
+        </section>}
+
+        {beforeAfter && <section className="overflow-hidden rounded-lg border border-border">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border bg-muted/20 px-4 py-3">
+            <div><h3 className="flex items-center gap-2 text-xs font-semibold"><FileDiff className="size-4" />Before vs. After Repro</h3><p className="mt-1 font-mono text-[10px] text-muted-foreground">{beforeAfter.command} · base {beforeAfter.baseRef}</p></div>
+            <StatusPill tone={beforeAfter.exitStatusChanged ? "success" : "neutral"}>before {String(beforeAfter.before.exitCode)} → after {String(beforeAfter.after.exitCode)}</StatusPill>
+          </div>
+          <pre className="code-scroll max-h-[560px] overflow-auto whitespace-pre-wrap p-4 font-mono text-[10px] leading-5">{beforeAfter.markdownBlock}</pre>
+        </section>}
 
         <section className="rounded-lg border border-border">
           <div className="border-b border-border bg-muted/20 px-4 py-3"><h3 className="flex items-center gap-2 text-xs font-semibold"><ShieldCheck className="size-4" />Hard PR Guardrail Checklist</h3><p className="mt-1 text-[10px] text-muted-foreground">≤400 changed lines · ≤20 files · zero CI path edits · real RED + GREEN · exact diffHash reviews · mandatory AI disclosure</p></div>
