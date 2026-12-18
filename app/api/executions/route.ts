@@ -10,6 +10,7 @@ type ExecutionAction =
   | "minimal_fix"
   | "self_review_and_gate"
   | "direct_command"
+  | "before_after"
   | "export_bundle"
   | "publish_draft_pr";
 
@@ -23,6 +24,9 @@ interface ExecutionRequest {
   reviews?: SelfReviewGateRecord[];
   title?: string;
   expect?: "red" | "green" | "observe";
+  baseRef?: string;
+  args?: string[];
+  timeoutMs?: number;
   confirmExternalPublish?: boolean;
   benchmarkOnly?: boolean;
   repo?: string;
@@ -35,6 +39,7 @@ const ACTIONS = new Set<ExecutionAction>([
   "minimal_fix",
   "self_review_and_gate",
   "direct_command",
+  "before_after",
   "export_bundle",
   "publish_draft_pr",
 ]);
@@ -87,6 +92,14 @@ export async function POST(request: Request): Promise<Response> {
         break;
       case "direct_command":
         execution = await engine.runDirectCommand({ ...common, expect: body.expect });
+        break;
+      case "before_after":
+        execution = await engine.runBeforeAfter({
+          ...common,
+          baseRef: body.baseRef,
+          args: body.args,
+          timeoutMs: body.timeoutMs,
+        });
         break;
       case "export_bundle":
         execution = await engine.exportBundle(common);

@@ -6,6 +6,7 @@ import { promisify } from "node:util";
 import { afterEach, describe, expect, it } from "vitest";
 import type { LiveDroidTurnInput } from "../../droid-runtime";
 import { ExecutionEngine } from "../execution-engine";
+import { readRepoMemory } from "../repo-memory";
 import { RunStore } from "../run-store";
 import { TOKEN_COUNT_KIND, type StoredRun } from "../types";
 
@@ -162,7 +163,17 @@ describe("ExecutionEngine", () => {
     expect(green.greenEvidence?.exitCode).toBe(0);
     expect(green.diff?.changedFiles).toEqual(["index.js", "test/value.test.js"]);
     expect(prompts[1]).toContain("OBSERVED RED OUTPUT");
+    expect(prompts[1]).toContain("Verified test commands");
     expect(await readFile(join(repoPath, "index.js"), "utf8")).toBe("exports.value = () => 1;\n");
+
+    const compared = await engine.runBeforeAfter({
+      runId: run.runId,
+      testCommand,
+      approvalPolicy: { beforeAfter: true },
+    });
+    expect(compared.beforeAfter?.before.exitCode).not.toBe(0);
+    expect(compared.beforeAfter?.after.exitCode).toBe(0);
+    expect(compared.beforeAfter?.exitStatusChanged).toBe(true);
 
     const gated = await engine.runSelfReviewAndGate({
       runId: run.runId,
@@ -175,7 +186,10 @@ describe("ExecutionEngine", () => {
     });
     expect(gated.status).toBe("gate_passed");
     expect(gated.gateResult?.refusals).toEqual([]);
+    expect(gated.deslopReport).toMatchObject({ passed: true, errorCount: 0 });
     expect(gated.prBody).toContain(green.diff!.diffHash);
+    expect(gated.prBody).toContain("### Before vs. After");
+    expect(gated.prBody).toContain(compared.beforeAfter!.markdownBlock);
 
     const exported = await engine.exportBundle({
       runId: run.runId,
@@ -186,6 +200,11 @@ describe("ExecutionEngine", () => {
     expect(await readFile(exported.bundle!.patchPath, "utf8")).toContain("exports.value = () => 2;");
     const persisted = await new RunStore(join(repoPath, ".savant-oss")).loadRun(run.runId);
     expect(persisted.execution?.greenEvidence?.exitCode).toBe(0);
+    expect(persisted.execution?.beforeAfter?.after.exitCode).toBe(0);
+    const memory = await readRepoMemory(repoPath);
+    expect(memory.verifiedTestCommands).toHaveLength(1);
+    expect(memory.policyNotes).toContain("Disclose AI assistance.");
+    expect(memory.lessons.some((lesson) => lesson.kind === "outcome")).toBe(true);
     const ledger = await readFile(join(repoPath, ".savant-oss", "ledger.tsv"), "utf8");
     expect(ledger).toContain("red_test");
     expect(ledger).toContain("minimal_fix");

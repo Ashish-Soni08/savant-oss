@@ -301,15 +301,25 @@ const DiffEvidenceSchema = z.object({
   status: z.string(), diff: z.string(), changedFiles: z.array(z.string()), untrackedFiles: z.array(z.string()), addedLines: z.number(), removedLines: z.number(), totalChangedLines: z.number(), diffHash: z.string(),
 });
 const ReviewSchema = z.object({ reviewer: z.enum(["correctness", "security"]), verdict: z.enum(["pass", "fail"]), diffHash: z.string(), findings: z.array(z.string()).optional(), reviewedAt: z.string().optional() });
+const DeslopReportSchema = z.object({
+  passed: z.boolean(), errorCount: z.number(), warningCount: z.number(),
+  findings: z.array(z.object({ rule: z.enum(["type_escape", "debug_leftover", "placeholder_marker", "empty_catch", "comment_bloat"]), severity: z.enum(["error", "warning"]), filePath: z.string(), line: z.number(), message: z.string(), excerpt: z.string() })),
+  addedCodeLines: z.number(), addedCommentLines: z.number(), commentRatio: z.number(),
+});
+const BeforeAfterRunSchema = z.object({ exitCode: z.number().nullable(), durationMs: z.number(), stdout: z.string(), stderr: z.string() });
+const BeforeAfterEvidenceSchema = z.object({
+  command: z.string(), baseRef: z.string(), before: BeforeAfterRunSchema, after: BeforeAfterRunSchema,
+  outputChanged: z.boolean(), exitStatusChanged: z.boolean(), markdownBlock: z.string(),
+});
 const GateResultSchema = z.object({
   allowed: z.boolean(), passed: z.boolean(), currentDiffHash: z.string(),
-  checks: z.array(z.object({ id: z.enum(["policy", "issue_availability", "diff_size", "forbidden_paths", "verification", "self_review", "title", "disclosure", "required_sections", "verification_metadata", "body_safety", "attribution", "legal_certification"]), passed: z.boolean(), message: z.string() })),
+  checks: z.array(z.object({ id: z.enum(["policy", "issue_availability", "diff_size", "deslop_clean", "forbidden_paths", "verification", "self_review", "title", "disclosure", "required_sections", "verification_metadata", "body_safety", "attribution", "legal_certification"]), passed: z.boolean(), message: z.string() })),
   refusals: z.array(z.string()),
 });
 const ExecutionSchema = z.object({
   runId: z.string(), status: z.enum(["idle", "red_test_running", "red_verified", "red_failed", "minimal_fix_running", "green_verified", "green_failed", "gate_passed", "gate_blocked", "exported", "published"]),
   createdAt: z.string(), updatedAt: z.string(), worktreeDir: z.string(), headSha: z.string().optional(), testCommand: z.union([z.string(), z.array(z.string())]), benchmarkOnly: z.boolean().optional(),
-  redEvidence: TestEvidenceSchema.optional(), greenEvidence: TestEvidenceSchema.optional(), diff: DiffEvidenceSchema.optional(), selfReviews: z.array(ReviewSchema), gateResult: GateResultSchema.optional(), prTitle: z.string().optional(), prBody: z.string().optional(),
+  redEvidence: TestEvidenceSchema.optional(), greenEvidence: TestEvidenceSchema.optional(), diff: DiffEvidenceSchema.optional(), deslopReport: DeslopReportSchema.optional(), beforeAfter: BeforeAfterEvidenceSchema.optional(), selfReviews: z.array(ReviewSchema), gateResult: GateResultSchema.optional(), prTitle: z.string().optional(), prBody: z.string().optional(),
   bundle: z.object({ outputDir: z.string(), prBodyPath: z.string(), patchPath: z.string(), gateReportPath: z.string() }).optional(), publishUrl: z.string().optional(), lastError: z.string().optional(),
 });
 const LedgerRowSchema = z.object({ timestamp: z.string().optional(), runId: z.string(), phase: z.string(), subject: z.string(), decision: z.string(), why: z.string(), evidence: z.string(), result: z.string(), details: z.record(z.string(), z.unknown()).optional() });
@@ -329,7 +339,7 @@ export const ContextAblationStudioComponent = defineComponent({
 export const OssVerificationStudioComponent = defineComponent({
   name: "OssVerificationStudio",
   description: "Server-observed RED/GREEN execution, real test output and git diff, exact-hash reviews, hard PR gates, local bundle export, and decision ledger.",
-  props: z.object({ runId: z.string().optional(), execution: ExecutionSchema.optional(), ledgerRows: z.array(LedgerRowSchema).optional(), busy: z.boolean().optional() }),
+  props: z.object({ runId: z.string().optional(), execution: ExecutionSchema.optional(), deslopReport: DeslopReportSchema.optional(), beforeAfter: BeforeAfterEvidenceSchema.optional(), ledgerRows: z.array(LedgerRowSchema).optional(), busy: z.boolean().optional() }),
   component: ({ props }) => <OssVerificationStudio {...props} />,
 });
 export const library = intelligentLibrary.extend({

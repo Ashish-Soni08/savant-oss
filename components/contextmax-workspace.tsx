@@ -265,7 +265,8 @@ export function ContextMaxWorkspace() {
         : action === "self_review_and_gate" ? { selfReview: true, humanApprovedPolicy: options.humanApprovedPolicy }
           : action === "export_bundle" ? { exportBundle: true }
             : action === "publish_draft_pr" ? { externalPublish: true, humanApprovedPolicy: true }
-              : { directCommand: true };
+              : action === "before_after" ? { beforeAfter: true }
+                : { directCommand: true };
     setExecutionBusy(true);
     setError(undefined);
     setStatus(`Execution action ${action} started…`);
@@ -286,6 +287,7 @@ export function ContextMaxWorkspace() {
         if (event === "phase_started") setStatus(String(data.message ?? `${String(data.phase)} running in disposable worktree`));
         if (event === "droid_status") setStatus(String(data.message ?? "Droid is running"));
         if (event === "test_evidence") setStatus(`${String(data.phase)} observed · review real exit code and terminal output`);
+        if (event === "before_after_captured") setStatus("Clean-base and patched-worktree repro captured");
         if (event === "gate_result") setStatus("Exact-diff publish gate evaluated");
         if (event === "bundle_exported") setStatus("Maintainer PR bundle exported locally");
         if (event === "publish_result") setStatus(data.published ? "Draft PR published" : "Draft PR publication blocked");
