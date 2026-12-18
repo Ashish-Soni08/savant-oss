@@ -1,0 +1,486 @@
+{
+  "schemaVersion": 1,
+  "capturedAt": "2026-12-18",
+  "model": "subq-savant-1.4",
+  "reasoningEffort": "high",
+  "stream": true,
+  "requestsPerArm": 1,
+  "rag": {
+    "k": 24,
+    "chunkSizeChars": 1400,
+    "overlapChars": 200
+  },
+  "tokenEstimateKind": "estimated_chars_div_4",
+  "runs": [
+    {
+      "runId": "2026-12-18T18-56-15-047Z-9dd55b46",
+      "issue": "graphql/graphql-js#5152",
+      "issueUrl": "https://github.com/graphql/graphql-js/issues/5152",
+      "targetCommit": "a2c082ffab2ac134125420850e8acbaf1c19f828",
+      "corpus": {
+        "files": 635,
+        "chars": 6793199,
+        "estimatedTokens": 1698376,
+        "sha256": "e7bd2b618d58ccbc9020f98f849fe51a97c5b0f218b1c1412f44c58a6ba34071"
+      },
+      "policy": "unclear",
+      "issueAvailability": "has_pr",
+      "benchmarkOnly": true,
+      "arms": {
+        "savant": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 1605853,
+            "cachedPromptTokens": 0,
+            "completionTokens": 12998,
+            "reasoningTokens": 12171,
+            "totalTokens": 1618851
+          },
+          "latency": {
+            "ttftMs": 159607.893,
+            "firstContentMs": 159607.957,
+            "totalLatencyMs": 169258.281
+          },
+          "citationAudit": {
+            "groundedCount": 12,
+            "hallucinatedCount": 0,
+            "hallucinatedFiles": []
+          }
+        },
+        "rag": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 9734,
+            "cachedPromptTokens": 0,
+            "completionTokens": 4183,
+            "reasoningTokens": 3122,
+            "totalTokens": 13917
+          },
+          "latency": {
+            "ttftMs": 34346.277,
+            "firstContentMs": 34346.284,
+            "totalLatencyMs": 44197.176
+          },
+          "citationAudit": {
+            "groundedCount": 2,
+            "hallucinatedCount": 2,
+            "hallucinatedFiles": [
+              "The implementation location of defaultScalarValueToLiteral is not present in the supplied repository context",
+              "The scalar conversion implementation is not included in the supplied context"
+            ]
+          }
+        }
+      },
+      "retrieval": {
+        "k": 24,
+        "chunks": 24,
+        "retrievedChars": 32803,
+        "retrievedEstimatedTokens": 8201,
+        "retrievedCorpusPercentage": 0.4829,
+        "indexCache": "miss",
+        "blindspots": [
+          {
+            "filePath": "src/type/assertName.ts",
+            "citedAs": [
+              "siblingSite"
+            ]
+          },
+          {
+            "filePath": "src/utilities/astFromValue.ts",
+            "citedAs": [
+              "siblingSite"
+            ]
+          },
+          {
+            "filePath": "src/utilities/valueToLiteral.ts",
+            "citedAs": [
+              "rootCause",
+              "siblingSite"
+            ]
+          }
+        ]
+      },
+      "groundTruth": {
+        "prNumber": 5153,
+        "prUrl": "https://github.com/graphql/graphql-js/pull/5153",
+        "title": "fix: reject object keys that are not names in defaultScalarValueToLiteral",
+        "files": [
+          {
+            "path": "src/utilities/__tests__/printSchema-test.ts",
+            "status": "modified",
+            "retrievedChunks": 0,
+            "savant": {
+              "file": "src/utilities/__tests__/printSchema-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            },
+            "rag": {
+              "file": "src/utilities/__tests__/printSchema-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            }
+          },
+          {
+            "path": "src/utilities/__tests__/valueToLiteral-test.ts",
+            "status": "modified",
+            "retrievedChunks": 0,
+            "savant": {
+              "file": "src/utilities/__tests__/valueToLiteral-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            },
+            "rag": {
+              "file": "src/utilities/__tests__/valueToLiteral-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            }
+          },
+          {
+            "path": "src/utilities/valueToLiteral.ts",
+            "status": "modified",
+            "retrievedChunks": 0,
+            "savant": {
+              "file": "src/utilities/valueToLiteral.ts",
+              "rootCause": true,
+              "siblingSite": true,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": true,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 0
+            },
+            "rag": {
+              "file": "src/utilities/valueToLiteral.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "runId": "2026-12-18T19-00-15-456Z-b2a5d7f6",
+      "issue": "graphql/graphql-js#5156",
+      "issueUrl": "https://github.com/graphql/graphql-js/issues/5156",
+      "targetCommit": "a2c082ffab2ac134125420850e8acbaf1c19f828",
+      "corpus": {
+        "files": 635,
+        "chars": 6793199,
+        "estimatedTokens": 1698376,
+        "sha256": "e7bd2b618d58ccbc9020f98f849fe51a97c5b0f218b1c1412f44c58a6ba34071"
+      },
+      "policy": "unclear",
+      "issueAvailability": "has_pr",
+      "benchmarkOnly": true,
+      "arms": {
+        "savant": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 1606672,
+            "cachedPromptTokens": 1605248,
+            "completionTokens": 21247,
+            "reasoningTokens": 19347,
+            "totalTokens": 1627919
+          },
+          "latency": {
+            "ttftMs": 183150.753,
+            "firstContentMs": 183150.811,
+            "totalLatencyMs": 198837.814
+          },
+          "citationAudit": {
+            "groundedCount": 11,
+            "hallucinatedCount": 0,
+            "hallucinatedFiles": []
+          }
+        },
+        "rag": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 11191,
+            "cachedPromptTokens": 0,
+            "completionTokens": 8955,
+            "reasoningTokens": 7662,
+            "totalTokens": 20146
+          },
+          "latency": {
+            "ttftMs": 73906.646,
+            "firstContentMs": 73906.651,
+            "totalLatencyMs": 85451.941
+          },
+          "citationAudit": {
+            "groundedCount": 3,
+            "hallucinatedCount": 0,
+            "hallucinatedFiles": []
+          }
+        }
+      },
+      "retrieval": {
+        "k": 24,
+        "chunks": 24,
+        "retrievedChars": 33215,
+        "retrievedEstimatedTokens": 8304,
+        "retrievedCorpusPercentage": 0.4889,
+        "indexCache": "hit",
+        "blindspots": []
+      },
+      "groundTruth": {
+        "prNumber": 5157,
+        "prUrl": "https://github.com/graphql/graphql-js/pull/5157",
+        "title": "fix: Report type and default value changes independently",
+        "files": [
+          {
+            "path": "src/utilities/__tests__/findSchemaChanges-test.ts",
+            "status": "modified",
+            "retrievedChunks": 9,
+            "savant": {
+              "file": "src/utilities/__tests__/findSchemaChanges-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": true,
+              "minimalFixPlanText": false,
+              "redTestPlanText": true,
+              "identified": false,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 9
+            },
+            "rag": {
+              "file": "src/utilities/__tests__/findSchemaChanges-test.ts",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": true,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 9
+            }
+          },
+          {
+            "path": "src/utilities/findSchemaChanges.ts",
+            "status": "modified",
+            "retrievedChunks": 11,
+            "savant": {
+              "file": "src/utilities/findSchemaChanges.ts",
+              "rootCause": true,
+              "siblingSite": true,
+              "crossFileInvariant": true,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": true,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 11
+            },
+            "rag": {
+              "file": "src/utilities/findSchemaChanges.ts",
+              "rootCause": true,
+              "siblingSite": true,
+              "crossFileInvariant": true,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": true,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 11
+            }
+          }
+        ]
+      }
+    },
+    {
+      "runId": "2026-12-18T19-04-45-430Z-7a4a4f87",
+      "issue": "nodejs/undici#6372",
+      "issueUrl": "https://github.com/nodejs/undici/issues/6372",
+      "targetCommit": "9d483e88cdae2e02afe1a963aab2e66ddbc18c68",
+      "corpus": {
+        "files": 870,
+        "chars": 7688993,
+        "estimatedTokens": 1922364,
+        "sha256": "d0cc4282e0e4892989ed65eafb09a24cef4ae7e33816e5c0eb5bfcc73c3d3944"
+      },
+      "policy": "unclear",
+      "issueAvailability": "has_pr",
+      "benchmarkOnly": true,
+      "arms": {
+        "savant": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 2015916,
+            "cachedPromptTokens": 0,
+            "completionTokens": 10380,
+            "reasoningTokens": 8782,
+            "totalTokens": 2026296
+          },
+          "latency": {
+            "ttftMs": 165642.608,
+            "firstContentMs": 165642.652,
+            "totalLatencyMs": 189005.603
+          },
+          "citationAudit": {
+            "groundedCount": 6,
+            "hallucinatedCount": 0,
+            "hallucinatedFiles": []
+          }
+        },
+        "rag": {
+          "model": "subq-savant-1.4",
+          "requestCount": 1,
+          "usage": {
+            "promptTokens": 10919,
+            "cachedPromptTokens": 0,
+            "completionTokens": 5333,
+            "reasoningTokens": 5164,
+            "totalTokens": 16252
+          },
+          "latency": {
+            "ttftMs": 72049.024,
+            "firstContentMs": 72049.031,
+            "totalLatencyMs": 74477.513
+          },
+          "citationAudit": {
+            "groundedCount": 2,
+            "hallucinatedCount": 0,
+            "hallucinatedFiles": []
+          }
+        }
+      },
+      "retrieval": {
+        "k": 24,
+        "chunks": 24,
+        "retrievedChars": 33388,
+        "retrievedEstimatedTokens": 8347,
+        "retrievedCorpusPercentage": 0.4342,
+        "indexCache": "miss",
+        "blindspots": [
+          {
+            "filePath": "lib/api/api-request.js",
+            "citedAs": [
+              "siblingSite"
+            ]
+          },
+          {
+            "filePath": "lib/interceptor/dump.js",
+            "citedAs": [
+              "siblingSite"
+            ]
+          },
+          {
+            "filePath": "lib/interceptor/response-error.js",
+            "citedAs": [
+              "siblingSite"
+            ]
+          }
+        ]
+      },
+      "groundTruth": {
+        "prNumber": 6373,
+        "prUrl": "https://github.com/nodejs/undici/pull/6373",
+        "title": "fix(fetch): settle the body when the response errors synchronously after onResponseStart",
+        "files": [
+          {
+            "path": "lib/web/fetch/index.js",
+            "status": "modified",
+            "retrievedChunks": 1,
+            "savant": {
+              "file": "lib/web/fetch/index.js",
+              "rootCause": true,
+              "siblingSite": true,
+              "crossFileInvariant": true,
+              "minimalFixPlanText": true,
+              "redTestPlanText": false,
+              "identified": true,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 1
+            },
+            "rag": {
+              "file": "lib/web/fetch/index.js",
+              "rootCause": true,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": true,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 1
+            }
+          },
+          {
+            "path": "test/fetch/issue-6372.js",
+            "status": "added",
+            "retrievedChunks": 0,
+            "savant": {
+              "file": "test/fetch/issue-6372.js",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": true,
+              "identified": false,
+              "identifiedIncludingRedTest": true,
+              "retrievedChunks": 0
+            },
+            "rag": {
+              "file": "test/fetch/issue-6372.js",
+              "rootCause": false,
+              "siblingSite": false,
+              "crossFileInvariant": false,
+              "minimalFixPlanText": false,
+              "redTestPlanText": false,
+              "identified": false,
+              "identifiedIncludingRedTest": false,
+              "retrievedChunks": 0
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "promptCacheProof": {
+    "corpusSha256": "e7bd2b618d58ccbc9020f98f849fe51a97c5b0f218b1c1412f44c58a6ba34071",
+    "firstPromptTokens": 1605853,
+    "secondPromptTokens": 1606672,
+    "secondCachedPromptTokens": 1605248,
+    "cachedPercentage": 99.91136958881464,
+    "note": "Provider-reported cache accounting; one sample did not show a latency improvement."
+  },
+  "limitations": [
+    "One run per arm per issue.",
+    "The RAG arm is the repository lexical Top-24 baseline, not every RAG architecture.",
+    "RAG identified the implementation on graphql-js#5156.",
+    "Ground-truth PR file comparison does not establish patch equivalence."
+  ]
+}
