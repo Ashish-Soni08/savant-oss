@@ -5,6 +5,8 @@
 
 **Whole-repo OSS contribution, with a measured context ablation and real RED → GREEN proof.**
 
+**[Watch the 70-second demo video](docs/media/savant-oss-demo.mp4)**, with neural narration, measured ablation results, and the observed Droid RED → GREEN workflow.
+
 `savant-oss` combines **SubQ Savant 1.4** and **Factory Droid SDK** in a maintainer-first contribution workflow:
 
 1. Pack a local repository into one deterministic, content-hashed canonical corpus.
@@ -17,7 +19,7 @@
 
 ## Measured Live Ablation Results (SubQ Savant 1.4)
 
-Captured on 2026-12-18 from real persisted runs on `droid-environment`. Both arms used `subq-savant-1.4`, `reasoning_effort=high`, the same strict JSON schema, streaming, and one provider request per arm. RAG used deterministic lexical Top-24 retrieval with 1,400-character chunks and 200-character overlap. Values below are exact post-call provider usage, not preflight estimates. Full sanitized telemetry and ground-truth PR file comparisons are in [`benchmarks/2026-12-18-live-ablation.json`](benchmarks/2026-12-18-live-ablation.json).
+Captured on 2026-12-18 from real persisted runs on Linux (Node v24). Both arms used `subq-savant-1.4`, `reasoning_effort=high`, the same strict JSON schema, streaming, and one provider request per arm. RAG used deterministic lexical Top-24 retrieval with 1,400-character chunks and 200-character overlap. Values below are exact post-call provider usage, not preflight estimates. Full sanitized telemetry and ground-truth PR file comparisons are in [`benchmarks/2026-12-18-live-ablation.json`](benchmarks/2026-12-18-live-ablation.json).
 
 | Live issue | Whole-Repo prompt tokens | Top-K RAG prompt tokens | RAG corpus | Independent result |
 | --- | ---: | ---: | ---: | --- |
@@ -40,6 +42,14 @@ Run ID: `2026-12-18T18-56-15-047Z-9dd55b46`. Factory Droid SDK modified only a c
 ![Real Droid RED to GREEN verification and maintainer gate](docs/media/red-green-verification.png)
 
 **Limitations:** one run per arm per issue; this is the repository's fixed lexical Top-24 baseline, not every RAG architecture. Upstream PR file comparison does not establish patch equivalence. RAG tied on the implementation for `#5156`, and these measurements do not claim a Whole-Repo latency or cost advantage.
+
+## Interactive Public Showcase (`/showcase`)
+
+The statically rendered `/showcase` route replays all three verified Dec 18 runs from [`benchmarks/2026-12-18-live-ablation.json`](benchmarks/2026-12-18-live-ablation.json) with **no database and no API key**. It exposes exact provider usage, prompt-cache accounting, upstream PR ground truth, retrieval blindspots, RAG ties, and limitations without turning a replay into a live request. The route is ready for a one-click Vercel deploy; live analysis still requires the separate server credentials described below.
+
+## Portable Agent Skill
+
+[`.agents/skills/savant-oss/SKILL.md`](.agents/skills/savant-oss/SKILL.md) packages the complete workflow in the [Agent Skills](https://agentskills.io) standard for **Factory Droid, Cursor, Claude Code, and Codex**. It covers installation, credential boundaries, dry-run preflight, the live ablation CLI, disposable-worktree RED → GREEN verification, fail-closed publication, and validation without requiring a client-specific tool API.
 
 ## Architecture
 
@@ -85,6 +95,9 @@ The original seven multimodal studios, chat, uploads, and launcher remain availa
 - **Verification is observed, not narrated.** RED requires a non-timeout, nonzero exit; GREEN requires exit code 0. Model prose cannot unlock either state.
 - **Test-only RED scope.** The first Droid phase rejects implementation edits. The original checkout is not modified; execution occurs under `.savant-oss/worktrees/<runId>/`.
 - **Fail-closed publishing.** The gate enforces AI policy, at most 400 changed lines and 20 files, no CI workflow/action edits, current-diff GREEN proof, exact-diff correctness and security reviews, Conventional Commit title, required maintainer sections, verification metadata, and mandatory AI disclosure. Automation never signs a CLA or DCO.
+- **Deterministic `deslop` diff gate.** [`lib/savant-oss/deslop-gate.ts`](lib/savant-oss/deslop-gate.ts) scans added code for type escapes, debug leftovers, placeholders, empty catches, and comment bloat. Error findings fail closed through [`publish-gate.ts`](lib/savant-oss/publish-gate.ts); warnings remain visible in the execution record.
+- **Per-repo memory.** Verified test commands, policy notes, legal requirements, conventions, and bounded lessons persist in `.savant-oss/repo-memory.json`. Memory is reused as prior evidence only; commands and policy are rechecked for the current diff.
+- **Before vs. After repro capture.** [`lib/savant-oss/before-after.ts`](lib/savant-oss/before-after.ts) reruns an explicitly approved command against a clean base worktree and the patched worktree, then records both exit codes, bounded stdout/stderr, and whether output or exit status changed. Its Markdown evidence is embedded into PR verification.
 
 ## Quick start
 
@@ -156,7 +169,8 @@ All routes use the Node.js runtime and force-dynamic responses.
 | `GET /api/context-runs?repoPath=…` | List real persisted runs, newest first |
 | `POST /api/context-runs` | SSE preflight, arm progress, reasoning, retrieval, usage, ablation, and completion |
 | `GET /api/context-runs/[runId]?repoPath=…` | Load a client-safe persisted run labeled as replay |
-| `POST /api/executions` | SSE direct test, RED, minimal fix/GREEN, exact-diff review/gate, bundle export, and guarded draft PR actions |
+| `POST /api/executions` | SSE direct test, RED, minimal fix/GREEN, exact-diff review/gate, `deslop` scan, Before vs. After capture, bundle export, and guarded draft PR actions |
+| `GET /api/repo-memory?repoPath=…` | Read the current per-repository memory with `Cache-Control: no-store` |
 | `GET /api/ledger?repoPath=…` | Read recent append-only decision rows |
 
 Artifacts live beneath the target repository's ignored `.savant-oss/` directory:
@@ -167,6 +181,7 @@ Artifacts live beneath the target repository's ignored `.savant-oss/` directory:
   rag-index/
   runs/<runId>/{run.json,execution.json,pr-bundle/}
   worktrees/<runId>/
+  repo-memory.json
   ledger.tsv
 ```
 
@@ -181,7 +196,7 @@ npm run build
 npm run start -- /absolute/path/to/target-repository
 ```
 
-The Vitest suite includes deterministic packer, policy, issue, Savant SSE, RAG, ablation, worktree, publish-gate, persistence, and execution-engine coverage. The execution-engine test uses a mocked Droid turn but a **real temporary git repository and worktree**, observes the actual RED and GREEN Node test exits, evaluates the exact-diff gate, and exports the local bundle. Existing OpenUI output and interaction tests remain in the suite.
+The Vitest suite includes deterministic packer, policy, issue, Savant SSE, RAG, ablation, worktree, `deslop`, repository-memory, Before vs. After, showcase-data, publish-gate, persistence, and execution-engine coverage. The execution-engine test uses a mocked Droid turn but a **real temporary git repository and worktree**, observes the actual RED and GREEN Node test exits, evaluates the exact-diff gate, and exports the local bundle. Existing OpenUI output and interaction tests remain in the suite.
 
 ## Credits & Inspiration
 
