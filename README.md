@@ -7,6 +7,8 @@
 
 **[Watch the 70-second demo video](docs/media/savant-oss-demo.mp4)**, with neural narration, measured ablation results, and the observed Droid RED → GREEN workflow.
 
+**[Open the live public showcase](https://ashish-soni08-savant-oss.hf.space/showcase)** — zero setup, interactive replay on Hugging Face Spaces.
+
 `savant-oss` combines **SubQ Savant 1.4** and **Factory Droid SDK** in a maintainer-first contribution workflow:
 
 1. Pack a local repository into one deterministic, content-hashed canonical corpus.
@@ -44,6 +46,8 @@ Run ID: `2026-12-18T18-56-15-047Z-9dd55b46`. Factory Droid SDK modified only a c
 **Limitations:** one run per arm per issue; this is the repository's fixed lexical Top-24 baseline, not every RAG architecture. Upstream PR file comparison does not establish patch equivalence. RAG tied on the implementation for `#5156`, and these measurements do not claim a Whole-Repo latency or cost advantage.
 
 ## Interactive Public Showcase (`/showcase`)
+
+A public deployment is live on [Hugging Face Spaces](https://ashish-soni08-savant-oss.hf.space/showcase), alongside the [app home](https://ashish-soni08-savant-oss.hf.space/) and [Space source repository](https://huggingface.co/spaces/ashish-soni08/savant-oss).
 
 The statically rendered `/showcase` route replays all three verified Dec 18 runs from [`benchmarks/2026-12-18-live-ablation.json`](benchmarks/2026-12-18-live-ablation.json) with **no database and no API key**. It exposes exact provider usage, prompt-cache accounting, upstream PR ground truth, retrieval blindspots, RAG ties, and limitations without turning a replay into a live request. The route is ready for a one-click Vercel deploy; live analysis still requires the separate server credentials described below.
 
